@@ -1,12 +1,16 @@
-import json, pathlib
-from checks import check
+"""One command: generate synthetic eval results, load them, run every query, print the tables."""
+import warehouse
 
-def results():
-    rows = [json.loads(l) for l in pathlib.Path(__file__).with_name("cases.jsonl").read_text().splitlines() if l]
-    caught = sum(1 for r in rows if r["bad"] and not check(r["text"]))
-    passed = sum(1 for r in rows if not r["bad"] and check(r["text"]))
-    bad = sum(r["bad"] for r in rows)
-    return f"| bad caught | good passed |\n|---|---|\n| {caught}/{bad} | {passed}/{len(rows) - bad} |"
+
+def report():
+    conn = warehouse.connect()
+    rows = warehouse.generate_rows()
+    warehouse.load(conn, rows)
+    parts = [f"loaded {len(rows)} synthetic eval rows (seed 42)"]
+    for name, q in warehouse.queries().items():
+        parts.append(f"\n## {name}\n{q['question']}\n\n{warehouse.render(conn.execute(q['sql']))}")
+    return "\n".join(parts) + "\n"
+
 
 if __name__ == "__main__":
-    print(results())
+    print(report(), end="")
