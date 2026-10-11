@@ -1,5 +1,7 @@
 # eval-warehouse-sql
 
+Proves: SQL for AI evaluation data: window functions and CTEs over an eval-results warehouse. Verify in 60s: `python3 evaluate.py`.
+
 AI teams cannot tell which prompt or model version regressed, which test cases are flaky, or where latency hurts. This repo answers those questions with five documented SQL queries (window functions and CTEs) over a warehouse of LLM eval results.
 
 ## Run it in 60 seconds
