@@ -1,5 +1,6 @@
 """One command: generate synthetic eval results, load them, run every query, print the tables."""
 import warehouse
+import sys
 
 
 def report():
@@ -13,4 +14,7 @@ def report():
 
 
 if __name__ == "__main__":
+    if len(sys.argv) > 1:
+        print("evaluate: unexpected argument: " + sys.argv[1], file=sys.stderr)
+        sys.exit(2)
     print(report(), end="")
