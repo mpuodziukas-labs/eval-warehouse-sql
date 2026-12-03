@@ -177,7 +177,7 @@ All data is synthetic, drawn from a seeded random generator with a planted regre
 - About 3,500 rows in memory; this is not a scale test.
 - The pytest suite is not part of the evidence below and was not run for this restructuring.
 
-## Architecture
+## File map
 
 | Path | Role | Lines |
 |---|---|---|
