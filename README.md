@@ -6,6 +6,21 @@ Where this fits: NIST AI RMF function MEASURE. Sources in SOURCES.md.
 
 AI teams cannot tell which prompt or model version regressed, which test cases are flaky, or where latency hurts. This repo answers those questions with five documented SQL queries (window functions and CTEs) over a warehouse of LLM eval results.
 
+## Architecture
+
+```mermaid
+flowchart LR
+    SCHEMA["schema.sql: eval_results table"] --> CONN["warehouse.py: connect"]
+    GEN["warehouse.py: generate_rows"] --> LOAD["warehouse.py: load"]
+    CONN --> LOAD
+    QDIR["queries/*.sql: five queries"] --> QRY["warehouse.py: queries"]
+    LOAD --> EVAL["evaluate.py: report"]
+    QRY --> EVAL
+    EVAL --> REND["warehouse.py: render"]
+    EVAL --> TREAD["tests/test_readme.py"]
+    MUT["mutants.py"] -. edits copies, needs red .-> TQ["tests/test_queries.py"]
+```
+
 ## Ticket
 
 | Field | Value |
@@ -38,6 +53,8 @@ python3 evaluate.py
 python3 -m pip install pytest
 python3 -m pytest -q
 ```
+
+In a container: `docker build -t eval-warehouse-sql . && docker run --rm eval-warehouse-sql`
 
 ## What is in it
 
