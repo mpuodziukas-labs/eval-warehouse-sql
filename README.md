@@ -32,7 +32,6 @@ flowchart LR
 | Out of scope | Real model behaviour, other SQL engines, significance testing and scale (see Limitations and Honesty Statement). |
 | Owner | Michael Puodziukas, michael@puodziukas.dev |
 | Opened | 2026-10-10 |
-| Last verified | 2026-10-25, `\| 2026-W29 \| 432  \| 0.720     \| 0.067     \|` |
 | Oracle | `python3 evaluate.py`, last line `\| 2026-W29 \| 432  \| 0.720     \| 0.067     \|`; `python3 mutants.py`, last line `mutants killed 24/24` |
 | Dependencies | Runtime: Python 3 standard library only (sqlite3, datetime, pathlib, random). Test: pytest. |
 | Supported platforms | macOS (both oracles measured here, rc=0); Linux through the ubuntu-latest runner in .github/workflows/ci.yml (not measured here). |
