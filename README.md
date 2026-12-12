@@ -1,12 +1,14 @@
 # eval-warehouse-sql
 
-Proves: SQL for AI evaluation data: window functions and CTEs over an eval-results warehouse. Verify in 60s: `python3 evaluate.py`.
+Five SQL queries (window functions and CTEs) over an eval-results warehouse of 3456 synthetic rows flag the 2 planted regressions and return exact expected rows on a hand-built 14-row fixture. Command: `python3 evaluate.py`.
 
-AI teams cannot tell which prompt or model version regressed, which test cases are flaky, or where latency hurts. This repo answers those questions with five documented SQL queries (window functions and CTEs) over a warehouse of LLM eval results.
+The failure it checks for is a model and prompt version whose pass rate fell 5 points or more against its previous version; the same table also yields category failure rates, p95 latency, flaky cases and a weekly trend.
 
-## Run it in 60 seconds
+Spec: `SPEC.md` lists each requirement with its command and printed line; `python3 tools/spec_trace.py --table` shows which test covers which.
 
-Python 3 standard library only (sqlite3). No network, no model calls. It runs in well under a second.
+## Running the queries
+
+Python 3 standard library only (sqlite3). No network, no model calls. `python3 evaluate.py` took about 0.1 s of wall time on one laptop (timed once, not benchmarked).
 
 ```
 python3 evaluate.py
@@ -92,11 +94,9 @@ How does the overall pass rate move week over week?
 | 2026-W29 | 432  | 0.720     | 0.067     |
 ```
 
-## Honesty Statement
+## Limits
 
-All data is synthetic, drawn from a seeded random generator with a planted regression and planted flaky cases. Nothing here comes from a real model, a real prompt, or a client. The numbers show that the queries work, not how any real model behaves.
-
-## Limitations
+All data is synthetic, drawn from a seeded random generator with a planted regression and planted flaky cases. Nothing here comes from a real model, a real prompt, or a client. The numbers show that the queries return the planted rows, not how any real model behaves.
 
 - SQLite has no percentile function, so p95 uses a nearest-rank window query; other engines offer `PERCENTILE_CONT`.
 - Prompt versions sort as text, so `v10` would sort before `v2`; the sample uses `v1` to `v3`.
