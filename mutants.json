@@ -1,0 +1,7 @@
+[
+  {"name": "regression threshold loosened", "file": "queries/01_pass_rate_regression.sql", "find": "<= -0.05", "replace": "<= -0.99"},
+  {"name": "p95 rank becomes median", "file": "queries/03_latency_p95.sql", "find": "(n * 95 + 99) / 100", "replace": "(n * 50 + 99) / 100"},
+  {"name": "flaky filter keeps all-pass cases", "file": "queries/04_flaky_cases.sql", "find": "HAVING SUM(passed) > 0 AND SUM(passed) < COUNT(*)", "replace": "HAVING SUM(passed) > 0"},
+  {"name": "schema accepts passed=2", "file": "schema.sql", "find": "CHECK (passed IN (0, 1))", "replace": "CHECK (passed IN (0, 1, 2))"},
+  {"name": "worst categories sorted best first", "file": "queries/02_worst_categories.sql", "find": "ORDER BY pass_rate ASC, category", "replace": "ORDER BY pass_rate DESC, category"}
+]

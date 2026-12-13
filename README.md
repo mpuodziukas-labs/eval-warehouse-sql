@@ -25,6 +25,7 @@ python3 -m pytest -q
 
 ## Output of `python3 evaluate.py`
 
+<!-- results:start -->
 ```
 loaded 3456 synthetic eval rows (seed 42)
 
@@ -93,6 +94,7 @@ How does the overall pass rate move week over week?
 | 2026-W28 | 432  | 0.653     | -0.014    |
 | 2026-W29 | 432  | 0.720     | 0.067     |
 ```
+<!-- results:end -->
 
 ## Honesty Statement
 
