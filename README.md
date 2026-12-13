@@ -12,7 +12,7 @@ Python 3 standard library only (sqlite3). No network, no model calls. It runs in
 
 ```
 python3 evaluate.py
-python3 -m pip install pytest
+python3 -m pip install --require-hashes -r requirements-dev.txt
 python3 -m pytest -q
 ```
 
