@@ -1,0 +1,5 @@
+row,fault,column,value
+4,DUPLICATE_KEY,"model,prompt_version,case_id,run_date",alpha-7b/v1/mat-01/2026-06-02
+7,NULL_REQUIRED,category,
+9,OUT_OF_RANGE,passed,2
+11,WRONG_TYPE,tokens,12x

@@ -2,7 +2,7 @@
 
 Shows: SQL for AI evaluation data: window functions and CTEs over an eval-results warehouse. Run it in 60s: `python3 evaluate.py`.
 
-Result: `python3 -m pytest -q` prints `23 passed`.
+Result: `python3 -m pytest -q` prints `33 passed`.
 
 AI teams cannot tell which prompt or model version regressed, which test cases are flaky, or where latency hurts. This repo answers those questions with five documented SQL queries (window functions and CTEs) over a warehouse of LLM eval results. Four more queries check the mistakes an analyst catches before a number reaches a dashboard: a Simpson reversal, a sample ratio mismatch, a join fan-out and an uncorrected judge.
 
@@ -23,7 +23,8 @@ python3 -m pytest -q
 - `analyst.py`: the chi-square p-value used by `sample_ratio`, and `python3 analyst.py judge`, which exits 1 with a reason line when the judge correction is refused.
 - `queries/`: the nine queries, each with a `-- question:` line.
 - `tests/`: every query's exact result asserted on a 14-row hand-built fixture, the planted analyst cases with a control for each, a schema test, a mutant test, and a check that this README matches the command output.
-- `mutants.json`: nine planted faults; `make mutants` runs each on a temporary copy and the suite must go red for every one.
+- `triage.py` and `examples/`: a messy eval table with four planted faults, two inputs the regression query gets wrong, and the `make triage`, `make false-pass`, `make false-fail` targets.
+- `mutants.json`: thirteen planted faults; `make mutants` runs each on a temporary copy and the suite must go red for every one.
 
 ## Output of `python3 evaluate.py`
 

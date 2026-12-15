@@ -7,5 +7,9 @@
   {"name": "reversal comparison dropped", "file": "queries/06_simpson_reversal.sql", "find": "c.rate_b >= c.rate_a", "replace": "0"},
   {"name": "expected split changed", "file": "queries/07_sample_ratio.sql", "find": "* 0.5 AS exp_a", "replace": "* 0.9 AS exp_a"},
   {"name": "pre-aggregation removed", "file": "queries/08_join_fanout.sql", "find": "JOIN (SELECT run_id, COUNT(*) AS n_annotations FROM fanout_annotations GROUP BY run_id) a", "replace": "JOIN fanout_annotations a"},
-  {"name": "correction drops the minus one", "file": "queries/09_judge_corrected.sql", "find": "(obs_rate + spec - 1.0)", "replace": "(obs_rate + spec)"}
+  {"name": "correction drops the minus one", "file": "queries/09_judge_corrected.sql", "find": "(obs_rate + spec - 1.0)", "replace": "(obs_rate + spec)"},
+  {"name": "duplicate key check dropped", "file": "triage.py", "find": "if key in seen:", "replace": "if False:"},
+  {"name": "null check dropped", "file": "triage.py", "find": "row[col].strip() == \"\"", "replace": "False"},
+  {"name": "range upper bound dropped", "file": "triage.py", "find": "(hi is not None and v > hi)", "replace": "False"},
+  {"name": "type check dropped", "file": "triage.py", "find": "            int(row[col])\n        except ValueError:\n            return \"WRONG_TYPE\", col", "replace": "            pass\n        except ValueError:\n            return \"WRONG_TYPE\", col"}
 ]

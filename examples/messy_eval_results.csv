@@ -1,0 +1,13 @@
+model,prompt_version,case_id,category,passed,latency_ms,tokens,run_date
+alpha-7b,v1,mat-00,math,1,210,412,2026-06-01
+alpha-7b,v1,mat-01,math,0,305,388,2026-06-02
+alpha-7b,v1,cod-00,code,1,198,601,2026-06-03
+alpha-7b,v1,mat-01,math,1,250,390,2026-06-02
+beta-13b,v1,mat-00,math,1,340,455,2026-06-01
+beta-13b,v1,cod-00,code,0,362,512,2026-06-03
+beta-13b,v1,sum-00,,1,330,298,2026-06-04
+gamma-70b,v1,mat-00,math,1,790,430,2026-06-01
+gamma-70b,v1,cod-00,code,2,810,520,2026-06-03
+gamma-70b,v1,sum-00,summarize,1,760,280,2026-06-04
+gamma-70b,v1,ext-00,extraction,0,745,12x,2026-06-05
+gamma-70b,v1,rea-00,reasoning,1,805,610,2026-06-06

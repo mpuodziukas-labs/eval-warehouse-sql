@@ -3,7 +3,7 @@ TEST_CMD ?= $(PYTHON) -m pytest -q -p no:cacheprovider tests
 # RESULTS_CMD prints the README results table; set it to the repo's own generator
 RESULTS_CMD ?= $(PYTHON) tools/results_block.py
 
-.PHONY: help test mutants regen check
+.PHONY: help test mutants regen check triage false-pass false-fail
 
 help:
 	@printf '%s\n' \
@@ -11,7 +11,10 @@ help:
 	  'test     run unit tests' \
 	  'mutants  run mutation tests' \
 	  'regen    regenerate README results table' \
-	  'check    fail if README results table is stale'
+	  'check    fail if README results table is stale' \
+	  'triage   check the messy table, write examples/results.csv (exits 1: 4 planted faults)' \
+	  'false-pass run the regression query on an input it wrongly accepts' \
+	  'false-fail run the regression query on an input it wrongly flags'
 
 test:
 	$(TEST_CMD)
@@ -24,3 +27,12 @@ regen:
 
 check:
 	$(PYTHON) tools/regen_table.py --check --cmd "$(RESULTS_CMD)"
+
+triage:
+	$(PYTHON) triage.py validate examples/messy_eval_results.csv --out examples/results.csv
+
+false-pass:
+	$(PYTHON) triage.py regress examples/false_pass.csv
+
+false-fail:
+	$(PYTHON) triage.py regress examples/false_fail.csv
