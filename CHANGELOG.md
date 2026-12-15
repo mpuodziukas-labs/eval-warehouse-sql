@@ -1,6 +1,7 @@
 # Changelog
 
 ## Unreleased
+- docs: analyst checks section, decision 0001, prior art, limitations, SPEC for nine queries (2026-12-15)
 - feat: judge_corrected query with a refusal rule and a CLI (2026-12-15)
 - feat: join_fanout query with a row-count guard (2026-12-15)
 - feat: sample_ratio query with a chi-square helper (2026-12-15)

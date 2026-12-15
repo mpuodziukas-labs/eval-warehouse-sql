@@ -4,7 +4,7 @@ Shows: SQL for AI evaluation data: window functions and CTEs over an eval-result
 
 Result: `python3 -m pytest -q` prints `23 passed`.
 
-AI teams cannot tell which prompt or model version regressed, which test cases are flaky, or where latency hurts. This repo answers those questions with five documented SQL queries (window functions and CTEs) over a warehouse of LLM eval results.
+AI teams cannot tell which prompt or model version regressed, which test cases are flaky, or where latency hurts. This repo answers those questions with five documented SQL queries (window functions and CTEs) over a warehouse of LLM eval results. Four more queries check the mistakes an analyst catches before a number reaches a dashboard: a Simpson reversal, a sample ratio mismatch, a join fan-out and an uncorrected judge.
 
 ## Run it in 60 seconds
 
@@ -18,10 +18,12 @@ python3 -m pytest -q
 
 ## What is in it
 
-- `schema.sql`: one `eval_results` table with a natural-key constraint, CHECK constraints, and three indexes.
-- `warehouse.py`: seeded generator, loader, query runner, table renderer.
-- `queries/`: the five queries, each with a `-- question:` line.
-- `tests/`: every query's exact result asserted on a 14-row hand-built fixture, a schema test, a mutant test, and a check that this README matches the command output.
+- `schema.sql`: one `eval_results` table with a natural-key constraint, CHECK constraints, and three indexes, plus six small tables that hold the planted analyst cases (see `docs/decisions/0001-new-tables-not-new-rows.md`).
+- `warehouse.py`: seeded generator, loaders, query runner, table renderer.
+- `analyst.py`: the chi-square p-value used by `sample_ratio`, and `python3 analyst.py judge`, which exits 1 with a reason line when the judge correction is refused.
+- `queries/`: the nine queries, each with a `-- question:` line.
+- `tests/`: every query's exact result asserted on a 14-row hand-built fixture, the planted analyst cases with a control for each, a schema test, a mutant test, and a check that this README matches the command output.
+- `mutants.json`: nine planted faults; `make mutants` runs each on a temporary copy and the suite must go red for every one.
 
 ## Output of `python3 evaluate.py`
 
@@ -132,6 +134,15 @@ What is the judge's pass rate after correcting for its measured sensitivity and 
 ```
 <!-- results:end -->
 
+## The four analyst checks
+
+Each check has one query, one planted case in synthetic data, a test that fails without the check and a mutant that the test kills. Numbers below are the printed output above.
+
+- `simpson_reversal`: in the planted table model B beats model A overall (0.733 against 0.367) and loses in both categories (easy 0.800 against 0.900, hard 0.200 against 0.300) because B ran mostly on easy cases. The flag is 1. The control table, where B wins both categories, prints 0.
+- `sample_ratio`: planned split 50/50. Counts of 5500 and 4500 give chi-square 100.000 and a p-value near 1.5e-23, flagged `SRM`. Counts of 5040 and 4960 give 0.640 and p = 0.424, flagged `ok`. The p-value is `math.erfc(sqrt(x / 2))`.
+- `join_fanout`: 100 runs, 60 pass, so the true rate is 0.600. Joined row by row to a table with several annotations per run, the query sees 220 rows and reads 0.818, and the guard prints `FANOUT`. Pre-aggregating the annotations first keeps 100 rows and reads 0.600.
+- `judge_corrected`: the judge has sensitivity 0.720 and specificity 0.820 on a 200-row calibration table. Its raw pass rate on the scored set is 0.300, the corrected rate is 0.222 and the true rate, known by construction, is 0.200. `python3 analyst.py judge` exits 1 with a reason line when `sensitivity + specificity - 1 <= 0.05` or either calibration class has under 50 rows.
+
 ## Honesty Statement
 
 All data is synthetic, drawn from a seeded random generator with a planted regression and planted flaky cases. Nothing here comes from a real model, a real prompt, or a client. The numbers show that the queries work, not how any real model behaves.
@@ -143,3 +154,10 @@ All data is synthetic, drawn from a seeded random generator with a planted regre
 - The 5-point regression threshold is hard-coded in the query and is not significance-tested.
 - Flaky means pass and fail on identical model, version, and case across dates; the data carries no sampling temperature.
 - About 3,500 rows in memory; this is not a scale test.
+- The analyst cases are synthetic and the cases were planted by the author, so they show that each check fires and stays quiet on a control, not how often the mistake occurs in real data.
+- The chi-square test assumes independent units; clustered assignment (for example several runs per user) breaks that.
+- The judge correction assumes the judge's error rates on the calibration set carry over to the scored set. The corrected rate has no interval: it ignores calibration-sample uncertainty.
+
+## Prior art
+
+Ideas only, no code taken: sample ratio checks in A/B testing platforms, and the Rogan-Gladen estimator (Rogan and Gladen, 1978) for correcting a rate measured with an imperfect test.
