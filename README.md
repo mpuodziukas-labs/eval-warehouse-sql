@@ -4,6 +4,12 @@ Shows: SQL for AI evaluation data: window functions and CTEs over an eval-result
 
 Result: `python3 -m pytest -q` prints `33 passed`.
 
+## Read this as
+
+- Engineer: [docs/decision-memo.md](docs/decision-memo.md), the one-page decision, threshold and evidence command.
+- Analyst: [docs/triage.md](docs/triage.md), the messy-table triage sheet with the four planted faults.
+- Auditor: [docs/control-table.md](docs/control-table.md), controls with the command and real output for each (limits in [docs/risk-brief.md](docs/risk-brief.md)).
+
 AI teams cannot tell which prompt or model version regressed, which test cases are flaky, or where latency hurts. This repo answers those questions with five documented SQL queries (window functions and CTEs) over a warehouse of LLM eval results. Four more queries check the mistakes an analyst catches before a number reaches a dashboard: a Simpson reversal, a sample ratio mismatch, a join fan-out and an uncorrected judge.
 
 ## Run it in 60 seconds
