@@ -4,8 +4,8 @@ Each row maps to one AI RMF 1.0 subcategory. "Maps to" is a claim about what the
 
 | control | NIST AI RMF id | what it checks | command | expected output |
 |---|---|---|---|---|
-| Query results match hand-built fixture | MEASURE 2.1 | Every query's exact result on a 14-row fixture, planted cases with controls, schema constraints, README block | `make test` | `38 passed in 1.06s` |
-| Checks are shown to bite | MEASURE 2.13 | Each of 15 planted faults in a query, the schema or the triage script turns the suite red | `make mutants` | `mutants killed 15/15` |
+| Query results match hand-built fixture | MEASURE 2.1 | Every query's exact result on a 14-row fixture, planted cases with controls, schema constraints, README block | `make test` | `39 passed in 1.06s` |
+| Checks are shown to bite | MEASURE 2.13 | Each of 16 planted faults in a query, the schema or the triage script turns the suite red | `make mutants` | `mutants killed 16/16` |
 | Regression gate has teeth | MEASURE 2.3 | The nine-table report prints, then exit 1 if any version row reads `REGRESSION` (2 on the seeded data), exit 0 if none | `make gate` | `gate: FAIL, 2 REGRESSION rows` printed last by the script, exit 1; make then prints `make: *** [gate] Error 1` |
 | Documented output is not stale | MEASURE 2.1 | README results block equals the evaluator output | `make check && echo readme-in-sync` | `readme-in-sync` |
 | Judge correction refuses weak calibration | MEASURE 2.5 | Exit 0 and a corrected rate on planted data; exit 1 with a `REFUSED` line when calibration is thin (`tests/test_analyst.py`) | `python3 analyst.py judge` | `\| 100   \| 100   \| 0.720       \| 0.820       \| 0.300    \| 0.222     \| ok     \|` |

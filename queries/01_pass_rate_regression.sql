@@ -7,7 +7,7 @@ WITH rates AS (
     GROUP BY model, prompt_version
 ), lagged AS (
     SELECT model, prompt_version, runs, rate,
-           LAG(rate) OVER (PARTITION BY model ORDER BY prompt_version) AS prev_rate
+           LAG(rate) OVER (PARTITION BY model ORDER BY CAST(SUBSTR(prompt_version, 2) AS INTEGER)) AS prev_rate
     FROM rates
 )
 SELECT model, prompt_version, runs,
@@ -18,4 +18,4 @@ SELECT model, prompt_version, runs,
             WHEN rate - prev_rate <= -0.05 THEN 'REGRESSION'
             ELSE 'ok' END AS flag
 FROM lagged
-ORDER BY model, prompt_version;
+ORDER BY model, CAST(SUBSTR(prompt_version, 2) AS INTEGER);

@@ -110,3 +110,14 @@ def test_generator_is_seeded_and_sized():
     conn = warehouse.connect()
     warehouse.load(conn, a)
     assert conn.execute("SELECT COUNT(*) FROM eval_results").fetchone()[0] == len(a)
+
+
+def test_regression_previous_version_sorts_numerically(db):
+    # text order would put v10 first, so v2 would compare with v10 and v10 would read as the baseline
+    conn = warehouse.connect()
+    rows = []
+    for version, passes in (("v2", 8), ("v9", 8), ("v10", 5)):
+        rows += [("m", version, f"c-{i}", "math", int(i < passes), 100, 10, "2026-06-01") for i in range(10)]
+    warehouse.load(conn, rows)
+    got = [(r[1], r[-1]) for r in run(conn, "pass_rate_regression")]
+    assert got == [("v2", "baseline"), ("v9", "ok"), ("v10", "REGRESSION")]

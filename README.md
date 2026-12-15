@@ -2,7 +2,7 @@
 
 Shows: SQL for AI evaluation data: window functions and CTEs over an eval-results warehouse. Run it in 60s: `python3 evaluate.py`.
 
-Result: `python3 -m pytest -q` prints `38 passed`.
+Result: `python3 -m pytest -q` prints `39 passed`.
 
 ## Read this as
 
@@ -31,7 +31,7 @@ python3 -m pytest -q
 - `queries/`: the nine queries, each with a `-- question:` line.
 - `tests/`: every query's exact result asserted on a 14-row hand-built fixture, the planted analyst cases with a control for each, a schema test, a mutant test, and a check that this README matches the command output.
 - `triage.py` and `examples/`: a messy eval table with four planted faults, two inputs the regression query gets wrong, and the `make triage`, `make false-pass`, `make false-fail` targets.
-- `mutants.json`: fifteen planted faults; `make mutants` runs each on a temporary copy and the suite must go red for every one.
+- `mutants.json`: sixteen planted faults; `make mutants` runs each on a temporary copy and the suite must go red for every one.
 
 ## Output of `python3 evaluate.py`
 
@@ -158,7 +158,7 @@ All data is synthetic, drawn from a seeded random generator with a planted regre
 ## Limitations
 
 - SQLite has no percentile function, so p95 uses a nearest-rank window query; other engines offer `PERCENTILE_CONT`.
-- Prompt versions sort as text, so `v10` would sort before `v2`; the sample uses `v1` to `v3`.
+- Prompt versions must look like `v<number>`; the previous version is chosen by the number, so `v10` follows `v9`.
 - The 5-point regression threshold is hard-coded in the query and is not significance-tested.
 - Flaky means pass and fail on identical model, version, and case across dates; the data carries no sampling temperature.
 - About 3,500 rows in memory; this is not a scale test.

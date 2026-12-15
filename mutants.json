@@ -13,5 +13,6 @@
   {"name": "range upper bound dropped", "file": "triage.py", "find": "(hi is not None and v > hi)", "replace": "False"},
   {"name": "type check dropped", "file": "triage.py", "find": "            int(row[col])\n        except ValueError:\n            return \"WRONG_TYPE\", col", "replace": "            pass\n        except ValueError:\n            return \"WRONG_TYPE\", col"},
   {"name": "gate exit forced to 0", "file": "evaluate.py", "find": "return 1 if n else 0", "replace": "return 0"},
-  {"name": "gate accepts an empty table", "file": "evaluate.py", "find": "if not flags:", "replace": "if False:"}
+  {"name": "gate accepts an empty table", "file": "evaluate.py", "find": "if not flags:", "replace": "if False:"},
+  {"name": "versions sorted as text", "file": "queries/01_pass_rate_regression.sql", "find": "PARTITION BY model ORDER BY CAST(SUBSTR(prompt_version, 2) AS INTEGER)", "replace": "PARTITION BY model ORDER BY prompt_version"}
 ]

@@ -8,7 +8,7 @@ All data is synthetic and the analyst cases were planted by the author. This bri
 - Small samples. The 0.05 threshold has no significance test. With 10 runs one flipped run moves the rate by 0.10 (false fail below).
 - Nothing blocks a promotion by itself. `python3 evaluate.py` exits 0 when it prints `REGRESSION`. `make gate` exits 1, but the repo wires it into no pipeline.
 - Text in a number column. The schema accepts `12x` in `tokens` (SQLite type affinity). Only `triage.py` rejects it, and only for CSV input.
-- Prompt versions sort as text, so `v10` sorts before `v2`.
+- Prompt versions must look like `v<number>`. Another naming scheme (`2026-12-a`) would sort wrongly.
 - The chi-square check covers two arms and assumes independent units. The judge correction has no interval.
 - A query that is wrong in the same way as its hand-computed expectation (README, Failure modes).
 
@@ -22,7 +22,7 @@ All data is synthetic and the analyst cases were planted by the author. This bri
 | A join multiplies rows | `join_fanout` guard `FANOUT` | `python3 evaluate.py` |
 | The judge is near chance or poorly calibrated | `judge_corrected` refuses, exit 1 | `python3 analyst.py judge` |
 | A table has bad rows | `triage.py validate` | `docs/triage.md` |
-| A check silently stops working | 15 planted faults, suite must go red | `make mutants` |
+| A check silently stops working | 16 planted faults, suite must go red | `make mutants` |
 | Documented output goes stale | README block compared with output | `make check` |
 
 ## False pass
