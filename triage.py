@@ -79,6 +79,12 @@ def cmd_validate(args):
     return 1 if faults else 0
 
 
+BY_CATEGORY = ("SELECT model, prompt_version, category, COUNT(*) AS runs, "
+               "ROUND(1.0 * SUM(passed) / COUNT(*), 3) AS pass_rate "
+               "FROM eval_results GROUP BY model, prompt_version, category "
+               "ORDER BY model, CAST(SUBSTR(prompt_version, 2) AS INTEGER), category")
+
+
 def cmd_regress(args):
     rows = load_rows(args.file)
     if validate(rows):
@@ -88,6 +94,9 @@ def cmd_regress(args):
     warehouse.load(conn, [(r["model"], r["prompt_version"], r["case_id"], r["category"], int(r["passed"]),
                            int(r["latency_ms"]), int(r["tokens"]), r["run_date"]) for r in rows])
     print(f"loaded {len(rows)} rows from {args.file}\n")
+    print("by category (the regression query does not read this)\n")
+    print(warehouse.render(conn.execute(BY_CATEGORY)))
+    print("\nregression query\n")
     print(warehouse.render(conn.execute(warehouse.queries()["pass_rate_regression"]["sql"])))
     return 0
 

@@ -21,6 +21,7 @@ def connect():
     conn = sqlite3.connect(":memory:")
     conn.executescript((ROOT / "schema.sql").read_text())
     conn.create_function("chi2_p", 1, analyst.chi2_p, deterministic=True)
+    conn.create_function("diff_se", 4, analyst.diff_se, deterministic=True)
     return conn
 
 

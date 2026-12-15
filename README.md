@@ -2,7 +2,7 @@
 
 Shows: SQL for AI evaluation data: window functions and CTEs over an eval-results warehouse. Run it in 60s: `python3 evaluate.py`.
 
-Result: `python3 -m pytest -q` prints `43 passed`.
+Result: `python3 -m pytest -q` prints `51 passed`.
 
 ## Read this as
 
@@ -26,13 +26,13 @@ python3 -m pytest -q
 
 - `schema.sql`: one `eval_results` table with a natural-key constraint, CHECK constraints, and three indexes, plus six small tables that hold the planted analyst cases (see `docs/decisions/0001-new-tables-not-new-rows.md`).
 - `warehouse.py`: seeded generator, loaders, query runner, table renderer.
-- `python3 evaluate.py --gate` (or `make gate`) prints the report and exits 1 when any row reads `REGRESSION`; the plain run still exits 0.
+- `python3 evaluate.py --gate` (or `make gate`) prints the report and exits 1 when any row reads `REGRESSION` or `DRIFT`, 3 when the only flags are `INCONCLUSIVE`, 0 otherwise; the plain run still exits 0. CI runs it on the seeded data and requires the exit 1.
 - `python3 evaluate.py --se` prints, for each version step, the pass-rate delta, its standard error and delta / se.
 - `analyst.py`: the chi-square p-value used by `sample_ratio`, and `python3 analyst.py judge`, which exits 1 with a reason line when the judge correction is refused.
 - `queries/`: the nine queries, each with a `-- question:` line.
 - `tests/`: every query's exact result asserted on a 14-row hand-built fixture, the planted analyst cases with a control for each, a schema test, a mutant test, and a check that this README matches the command output.
-- `triage.py` and `examples/`: a messy eval table with four planted faults, two inputs the regression query gets wrong, and the `make triage`, `make false-pass`, `make false-fail` targets.
-- `mutants.json`: eighteen planted faults; `make mutants` runs each on a temporary copy and the suite must go red for every one.
+- `triage.py` and `examples/`: a messy eval table with four planted faults, two item-mix inputs the regression query gets wrong, and the `make triage`, `make false-pass`, `make false-fail` targets.
+- `mutants.json`: twenty-four planted faults; `make mutants` runs each on a temporary copy and the suite must go red for every one.
 
 ## Output of `python3 evaluate.py`
 
@@ -41,19 +41,19 @@ python3 -m pytest -q
 loaded 3456 synthetic eval rows (seed 42)
 
 ## pass_rate_regression
-Which model and prompt version dropped at least 5 points of pass rate versus its previous version?
+Which model and prompt version dropped at least 5 points versus its previous version or its best earlier version, by at least 2 standard errors?
 
-| model     | prompt_version | runs | pass_rate | prev_pass_rate | delta  | flag       |
-|-----------|----------------|------|-----------|----------------|--------|------------|
-| alpha-7b  | v1             | 384  | 0.607     | -              | -      | baseline   |
-| alpha-7b  | v2             | 384  | 0.685     | 0.607          | 0.078  | ok         |
-| alpha-7b  | v3             | 384  | 0.596     | 0.685          | -0.089 | REGRESSION |
-| beta-13b  | v1             | 384  | 0.714     | -              | -      | baseline   |
-| beta-13b  | v2             | 384  | 0.714     | 0.714          | 0.000  | ok         |
-| beta-13b  | v3             | 384  | 0.430     | 0.714          | -0.284 | REGRESSION |
-| gamma-70b | v1             | 384  | 0.789     | -              | -      | baseline   |
-| gamma-70b | v2             | 384  | 0.820     | 0.789          | 0.031  | ok         |
-| gamma-70b | v3             | 384  | 0.792     | 0.820          | -0.029 | ok         |
+| model     | prompt_version | runs | pass_rate | prev_pass_rate | delta  | best_prior | flag       |
+|-----------|----------------|------|-----------|----------------|--------|------------|------------|
+| alpha-7b  | v1             | 384  | 0.607     | -              | -      | -          | baseline   |
+| alpha-7b  | v2             | 384  | 0.685     | 0.607          | 0.078  | 0.607      | ok         |
+| alpha-7b  | v3             | 384  | 0.596     | 0.685          | -0.089 | 0.685      | REGRESSION |
+| beta-13b  | v1             | 384  | 0.714     | -              | -      | -          | baseline   |
+| beta-13b  | v2             | 384  | 0.714     | 0.714          | 0.000  | 0.714      | ok         |
+| beta-13b  | v3             | 384  | 0.430     | 0.714          | -0.284 | 0.714      | REGRESSION |
+| gamma-70b | v1             | 384  | 0.789     | -              | -      | -          | baseline   |
+| gamma-70b | v2             | 384  | 0.820     | 0.789          | 0.031  | 0.789      | ok         |
+| gamma-70b | v3             | 384  | 0.792     | 0.820          | -0.029 | 0.820      | ok         |
 
 ## worst_categories
 Which task categories fail most often across every model and version?
@@ -160,7 +160,8 @@ All data is synthetic, drawn from a seeded random generator with a planted regre
 
 - SQLite has no percentile function, so p95 uses a nearest-rank window query; other engines offer `PERCENTILE_CONT`.
 - Prompt versions must look like `v<number>`; the previous version is chosen by the number, so `v10` follows `v9`.
-- The 5-point regression threshold is hard-coded in the query and is not significance-tested.
+- The 5-point threshold and the 2-standard-error multiple are hard-coded in the query. A drop that clears the threshold but not the multiple reads `INCONCLUSIVE`.
+- The rule reads the overall pass rate, so a change in item mix can hide a category drop or fake a regression (`make false-pass`, `make false-fail`).
 - Flaky means pass and fail on identical model, version, and case across dates; the data carries no sampling temperature.
 - About 3,500 rows in memory; this is not a scale test.
 - The analyst cases are synthetic and the cases were planted by the author, so they show that each check fires and stays quiet on a control, not how often the mistake occurs in real data.

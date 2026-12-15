@@ -1,5 +1,5 @@
 [
-  {"name": "regression threshold loosened", "file": "queries/01_pass_rate_regression.sql", "find": "<= -0.05", "replace": "<= -0.99"},
+  {"name": "regression threshold loosened", "file": "queries/01_pass_rate_regression.sql", "find": "rate - prev_rate <= -0.05", "replace": "rate - prev_rate <= -0.99"},
   {"name": "p95 rank becomes median", "file": "queries/03_latency_p95.sql", "find": "(n * 95 + 99) / 100", "replace": "(n * 50 + 99) / 100"},
   {"name": "flaky filter keeps all-pass cases", "file": "queries/04_flaky_cases.sql", "find": "HAVING SUM(passed) > 0 AND SUM(passed) < COUNT(*)", "replace": "HAVING SUM(passed) > 0"},
   {"name": "schema accepts passed=2", "file": "schema.sql", "find": "CHECK (passed IN (0, 1))", "replace": "CHECK (passed IN (0, 1, 2))"},
@@ -12,9 +12,15 @@
   {"name": "null check dropped", "file": "triage.py", "find": "row[col].strip() == \"\"", "replace": "False"},
   {"name": "range upper bound dropped", "file": "triage.py", "find": "(hi is not None and v > hi)", "replace": "False"},
   {"name": "type check dropped", "file": "triage.py", "find": "            int(row[col])\n        except ValueError:\n            return \"WRONG_TYPE\", col", "replace": "            pass\n        except ValueError:\n            return \"WRONG_TYPE\", col"},
-  {"name": "gate exit forced to 0", "file": "evaluate.py", "find": "return 1 if n else 0", "replace": "return 0"},
+  {"name": "gate exit forced to 0", "file": "evaluate.py", "find": "code = 1 if reg or drift else 3 if inc else 0", "replace": "code = 0"},
   {"name": "gate accepts an empty table", "file": "evaluate.py", "find": "if not flags:", "replace": "if False:"},
-  {"name": "versions sorted as text", "file": "queries/01_pass_rate_regression.sql", "find": "PARTITION BY model ORDER BY CAST(SUBSTR(prompt_version, 2) AS INTEGER)", "replace": "PARTITION BY model ORDER BY prompt_version"},
+  {"name": "versions sorted as text", "file": "queries/01_pass_rate_regression.sql", "find": "PARTITION BY r.model ORDER BY r.vn", "replace": "PARTITION BY r.model ORDER BY r.prompt_version"},
   {"name": "se subtracts the second variance", "file": "analyst.py", "find": "/ n1 + p2 * (1 - p2) / n2", "replace": "/ n1 - p2 * (1 - p2) / n2"},
-  {"name": "se steps sorted as text", "file": "evaluate.py", "find": "int(r[1][1:])", "replace": "r[1]"}
+  {"name": "se steps sorted as text", "file": "evaluate.py", "find": "int(r[1][1:])", "replace": "r[1]"},
+  {"name": "drift threshold loosened", "file": "queries/01_pass_rate_regression.sql", "find": "rate - best_rate <= -0.05", "replace": "rate - best_rate <= -0.99"},
+  {"name": "best earlier picks the lowest", "file": "queries/01_pass_rate_regression.sql", "find": "ORDER BY b.rate DESC, b.vn LIMIT 1) AS best_rate", "replace": "ORDER BY b.rate ASC, b.vn LIMIT 1) AS best_rate"},
+  {"name": "step drop ignores standard error", "file": "queries/01_pass_rate_regression.sql", "find": ">= 2.0 * diff_se(prev_rate", "replace": ">= 0.0 * diff_se(prev_rate"},
+  {"name": "drift ignores standard error", "file": "queries/01_pass_rate_regression.sql", "find": ">= 2.0 * diff_se(best_rate", "replace": ">= 0.0 * diff_se(best_rate"},
+  {"name": "gate passes an inconclusive table", "file": "evaluate.py", "find": "else 3 if inc else 0", "replace": "else 0"},
+  {"name": "gate ignores drift rows", "file": "evaluate.py", "find": "code = 1 if reg or drift else", "replace": "code = 1 if reg else"}
 ]

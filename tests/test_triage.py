@@ -73,23 +73,28 @@ def test_schema_alone_accepts_text_in_an_integer_column():
     assert conn.execute("SELECT tokens FROM eval_results").fetchone() == ("12x",)
 
 
-def flags(path):
+def tables(path):
     p = cli("regress", path)
     assert p.returncode == 0, p.stderr
-    rows = [[c.strip() for c in ln.strip("| ").split("|")] for ln in p.stdout.splitlines() if ln.startswith("| ")]
-    return p, rows[1:]
+    cells = [[c.strip() for c in ln.strip("| ").split("|")] for ln in p.stdout.splitlines() if ln.startswith("| ")]
+    cats = {(r[1], r[2]): r[4] for r in cells if len(r) == 5 and r[1] in ("v1", "v2")}
+    rows = [r for r in cells if len(r) == 8 and r[1] in ("v1", "v2")]
+    return p, cats, rows
 
 
-def test_false_pass_cumulative_drop_is_not_flagged():
-    p, rows = flags("examples/false_pass.csv")
-    assert [r[-1] for r in rows] == ["baseline", "ok", "ok"]
-    assert [r[3] for r in rows] == ["0.800", "0.760", "0.720"]
+def test_false_pass_item_mix_hides_a_category_drop():
+    p, cats, rows = tables("examples/false_pass.csv")
+    assert [r[-1] for r in rows] == ["baseline", "ok"]
+    assert [r[3] for r in rows] == ["0.700", "0.740"]
+    assert cats[("v1", "math")] == "0.500" and cats[("v2", "math")] == "0.300"
+    assert p.stdout.splitlines()[-1].split("|")[-2].strip() == "ok"
 
 
-def test_false_fail_one_run_flip_is_flagged():
-    p, rows = flags("examples/false_fail.csv")
-    assert [r[2] for r in rows] == ["10", "10"]
+def test_false_fail_item_mix_shift_reads_as_regression():
+    p, cats, rows = tables("examples/false_fail.csv")
     assert [r[-1] for r in rows] == ["baseline", "REGRESSION"]
+    assert cats[("v1", "math")] == cats[("v2", "math")] == "0.400"
+    assert cats[("v1", "summarize")] == cats[("v2", "summarize")] == "0.900"
 
 
 def test_regress_refuses_a_table_with_faults():

@@ -55,10 +55,10 @@ def test_all_queries_present_and_documented():
 
 def test_pass_rate_regression(db):
     assert run(db, "pass_rate_regression") == [
-        ("m1", "v1", 5, 0.8, None, None, "baseline"),
-        ("m1", "v2", 4, 0.25, 0.8, -0.55, "REGRESSION"),
-        ("m2", "v1", 2, 1.0, None, None, "baseline"),
-        ("m2", "v2", 3, 1.0, 1.0, 0.0, "ok"),
+        ("m1", "v1", 5, 0.8, None, None, None, "baseline"),
+        ("m1", "v2", 4, 0.25, 0.8, -0.55, 0.8, "INCONCLUSIVE"),
+        ("m2", "v1", 2, 1.0, None, None, None, "baseline"),
+        ("m2", "v2", 3, 1.0, 1.0, 0.0, 1.0, "ok"),
     ]
 
 
@@ -96,10 +96,13 @@ def test_indexes_exist(db):
     assert {"idx_model_version", "idx_category", "idx_run_date"} <= names
 
 
-def test_mutant_regression_flag_depends_on_drop(db):
-    # Mutant: a query that never flags must differ from the real one on the fixture.
+def test_mutant_regression_flag_depends_on_drop():
+    # Mutant: a query that never flags must differ from the real one on a clear drop (80 to 60 of 100).
+    conn = warehouse.connect()
+    warehouse.load(conn, [("m", v, f"c-{i}", "math", int(i < p), 100, 10, "2026-06-01")
+                          for v, p in (("v1", 80), ("v2", 60)) for i in range(100)])
     sql = warehouse.queries()["pass_rate_regression"]["sql"].replace("'REGRESSION'", "'ok'")
-    assert db.execute(sql).fetchall() != run(db, "pass_rate_regression")
+    assert conn.execute(sql).fetchall() != run(conn, "pass_rate_regression")
 
 
 def test_generator_is_seeded_and_sized():
@@ -116,8 +119,8 @@ def test_regression_previous_version_sorts_numerically(db):
     # text order would put v10 first, so v2 would compare with v10 and v10 would read as the baseline
     conn = warehouse.connect()
     rows = []
-    for version, passes in (("v2", 8), ("v9", 8), ("v10", 5)):
-        rows += [("m", version, f"c-{i}", "math", int(i < passes), 100, 10, "2026-06-01") for i in range(10)]
+    for version, passes in (("v2", 80), ("v9", 80), ("v10", 50)):
+        rows += [("m", version, f"c-{i}", "math", int(i < passes), 100, 10, "2026-06-01") for i in range(100)]
     warehouse.load(conn, rows)
     got = [(r[1], r[-1]) for r in run(conn, "pass_rate_regression")]
     assert got == [("v2", "baseline"), ("v9", "ok"), ("v10", "REGRESSION")]

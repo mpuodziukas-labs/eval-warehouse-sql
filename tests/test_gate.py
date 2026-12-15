@@ -27,7 +27,7 @@ def test_gate_exits_1_on_seeded_data_and_says_how_many():
     p = cli("--gate")
     assert p.returncode == 1
     assert p.stdout.startswith(evaluate.report())
-    assert p.stdout.splitlines()[-1] == "gate: FAIL, 2 REGRESSION rows"
+    assert p.stdout.splitlines()[-1] == "gate: FAIL, 2 REGRESSION, 0 DRIFT, 0 INCONCLUSIVE rows"
 
 
 def test_default_run_is_unchanged_and_exits_0():
@@ -38,13 +38,13 @@ def test_default_run_is_unchanged_and_exits_0():
 def test_gate_exits_0_when_no_row_regresses():
     out = io.StringIO()
     code = evaluate.gate(conn_with(rows_for("v1", 10) + rows_for("v2", 10)), out)
-    assert code == 0 and out.getvalue() == "gate: PASS, 0 REGRESSION rows\n"
+    assert code == 0 and out.getvalue() == "gate: PASS, 0 REGRESSION, 0 DRIFT, 0 INCONCLUSIVE rows\n"
 
 
 def test_gate_exits_1_on_one_regression_row():
     out = io.StringIO()
-    code = evaluate.gate(conn_with(rows_for("v1", 10) + rows_for("v2", 5)), out)
-    assert code == 1 and out.getvalue() == "gate: FAIL, 1 REGRESSION rows\n"
+    code = evaluate.gate(conn_with(rows_for("v1", 80, 100) + rows_for("v2", 50, 100)), out)
+    assert code == 1 and out.getvalue() == "gate: FAIL, 1 REGRESSION, 0 DRIFT, 0 INCONCLUSIVE rows\n"
 
 
 def test_gate_refuses_an_empty_table():

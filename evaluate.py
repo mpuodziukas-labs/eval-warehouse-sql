@@ -30,14 +30,16 @@ def se_lines(conn):
 
 
 def gate(conn, out):
-    """Write one verdict line; return 1 when any regression row reads REGRESSION, 2 on an empty table, else 0."""
+    """Write one verdict line. Exit 1: any REGRESSION or DRIFT row. 3: only INCONCLUSIVE rows. 2: empty table. 0: clean."""
     flags = [r[-1] for r in conn.execute(warehouse.queries()["pass_rate_regression"]["sql"])]
     if not flags:
         out.write("gate: no rows to check\n")
         return 2
-    n = flags.count("REGRESSION")
-    out.write(f"gate: {'FAIL' if n else 'PASS'}, {n} REGRESSION rows\n")
-    return 1 if n else 0
+    reg, drift, inc = (flags.count(f) for f in ("REGRESSION", "DRIFT", "INCONCLUSIVE"))
+    code = 1 if reg or drift else 3 if inc else 0
+    word = {0: "PASS", 1: "FAIL", 3: "INCONCLUSIVE"}[code]
+    out.write(f"gate: {word}, {reg} REGRESSION, {drift} DRIFT, {inc} INCONCLUSIVE rows\n")
+    return code
 
 
 if __name__ == "__main__":
