@@ -50,3 +50,17 @@ def test_sample_ratio_flags_skew_not_control():
 def test_chi2_p_matches_erfc_formula():
     import math
     assert analyst.chi2_p(0.64) == math.erfc(math.sqrt(0.32))
+
+
+# A3: join fan-out. 100 runs, 60 pass. Each passing run has 3 annotations, each failing run has 1.
+# True pass rate = 60 / 100 = 0.6. Joining runs to annotations row by row gives 60 * 3 = 180 passing rows
+# out of 180 + 40 = 220 rows, so the metric reads 180 / 220 = 0.818. Pre-aggregating annotations to one
+# row per run before the join keeps 100 rows and the rate stays 0.6.
+def test_join_fanout_guard_flags_fanout_passes_preaggregated():
+    conn = planted_db()
+    rows = {r[0]: r for r in run(conn, "join_fanout")}
+    assert rows["fanout_join"][1:] == (100, 220, 0.818, "FANOUT")
+    assert rows["preaggregated_join"][1:] == (100, 100, 0.6, "ok")
+    true_rate = conn.execute("SELECT 1.0 * SUM(passed) / COUNT(*) FROM fanout_runs").fetchone()[0]
+    assert true_rate == 0.6
+    assert rows["no_join"][3] == round(true_rate, 3) == rows["preaggregated_join"][3]

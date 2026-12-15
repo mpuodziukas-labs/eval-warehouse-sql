@@ -5,5 +5,6 @@
   {"name": "schema accepts passed=2", "file": "schema.sql", "find": "CHECK (passed IN (0, 1))", "replace": "CHECK (passed IN (0, 1, 2))"},
   {"name": "worst categories sorted best first", "file": "queries/02_worst_categories.sql", "find": "ORDER BY pass_rate ASC, category", "replace": "ORDER BY pass_rate DESC, category"},
   {"name": "reversal comparison dropped", "file": "queries/06_simpson_reversal.sql", "find": "c.rate_b >= c.rate_a", "replace": "0"},
-  {"name": "expected split changed", "file": "queries/07_sample_ratio.sql", "find": "* 0.5 AS exp_a", "replace": "* 0.9 AS exp_a"}
+  {"name": "expected split changed", "file": "queries/07_sample_ratio.sql", "find": "* 0.5 AS exp_a", "replace": "* 0.9 AS exp_a"},
+  {"name": "pre-aggregation removed", "file": "queries/08_join_fanout.sql", "find": "JOIN (SELECT run_id, COUNT(*) AS n_annotations FROM fanout_annotations GROUP BY run_id) a", "replace": "JOIN fanout_annotations a"}
 ]

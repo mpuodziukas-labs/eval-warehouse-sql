@@ -61,11 +61,17 @@ SIMPSON_ROWS = [
 # Planted sample-ratio cases: 20000 assignment rows, planned split 50/50. (experiment, arm A, arm B)
 SRM_ARMS = [("skewed_5500_4500", 5500, 4500), ("even_5040_4960", 5040, 4960)]
 
+# Planted fan-out case: 100 runs, 60 pass. A passing run has 3 annotations, a failing run has 1.
+FANOUT_RUNS = [(i, int(i <= 60)) for i in range(1, 101)]
+FANOUT_ANNOTATIONS = [(i, f"ann{k}", "reviewed") for i, p in FANOUT_RUNS for k in range(3 if p else 1)]
+
 
 def load_planted(conn):
     conn.executemany("INSERT INTO model_category_counts VALUES (?,?,?,?,?)", SIMPSON_ROWS)
     conn.executemany("INSERT INTO ab_assignments VALUES (?,?,?)",
                      [(exp, i, "A" if i < n_a else "B") for exp, n_a, n_b in SRM_ARMS for i in range(n_a + n_b)])
+    conn.executemany("INSERT INTO fanout_runs VALUES (?,?)", FANOUT_RUNS)
+    conn.executemany("INSERT INTO fanout_annotations VALUES (?,?,?)", FANOUT_ANNOTATIONS)
     conn.commit()
 
 

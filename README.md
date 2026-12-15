@@ -2,7 +2,7 @@
 
 Shows: SQL for AI evaluation data: window functions and CTEs over an eval-results warehouse. Run it in 60s: `python3 evaluate.py`.
 
-Result: `python3 -m pytest -q` prints `17 passed`.
+Result: `python3 -m pytest -q` prints `18 passed`.
 
 AI teams cannot tell which prompt or model version regressed, which test cases are flaky, or where latency hurts. This repo answers those questions with five documented SQL queries (window functions and CTEs) over a warehouse of LLM eval results.
 
@@ -113,6 +113,15 @@ Does the observed arm split match the planned 50/50 split, or is the assignment 
 |------------------|------|------|---------|---------|------|
 | even_5040_4960   | 5040 | 4960 | 0.640   | 0.424   | ok   |
 | skewed_5500_4500 | 5500 | 4500 | 100.000 | 0.000   | SRM  |
+
+## join_fanout
+Does joining runs to their annotations change the pass rate because one run matches several annotation rows?
+
+| variant            | rows_before | rows_after | pass_rate | guard  |
+|--------------------|-------------|------------|-----------|--------|
+| fanout_join        | 100         | 220        | 0.818     | FANOUT |
+| no_join            | 100         | 100        | 0.600     | ok     |
+| preaggregated_join | 100         | 100        | 0.600     | ok     |
 ```
 <!-- results:end -->
 

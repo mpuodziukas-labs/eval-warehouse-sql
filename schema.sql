@@ -33,3 +33,15 @@ CREATE TABLE ab_assignments (
     arm        TEXT    NOT NULL CHECK (arm IN ('A', 'B')),
     UNIQUE (experiment, unit_id)
 );
+
+-- One row per run, and a one-to-many annotation table (join fan-out case).
+CREATE TABLE fanout_runs (
+    run_id INTEGER PRIMARY KEY,
+    passed INTEGER NOT NULL CHECK (passed = 0 OR passed = 1)
+);
+CREATE TABLE fanout_annotations (
+    run_id    INTEGER NOT NULL REFERENCES fanout_runs (run_id),
+    annotator TEXT    NOT NULL,
+    label     TEXT    NOT NULL,
+    UNIQUE (run_id, annotator)
+);
