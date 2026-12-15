@@ -1,6 +1,7 @@
 # Changelog
 
 ## Unreleased
+- docs: decision memo states its supporting arguments (2026-12-15)
 - docs: commands for every number, quickstart and selftest (2026-12-15)
 - feat: drift and standard-error rules, gate in CI (2026-12-15)
 - docs: decision memo opens with its limits (2026-12-15)
