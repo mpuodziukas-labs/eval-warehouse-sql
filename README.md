@@ -1,6 +1,6 @@
 # eval-warehouse-sql
 
-Proves: SQL for AI evaluation data: window functions and CTEs over an eval-results warehouse. Verify in 60s: `python3 evaluate.py`.
+Shows: SQL for AI evaluation data: window functions and CTEs over an eval-results warehouse. Run it in 60s: `python3 evaluate.py`.
 
 Result: `python3 -m pytest -q` prints `13 passed`.
 
