@@ -65,6 +65,11 @@ SRM_ARMS = [("skewed_5500_4500", 5500, 4500), ("even_5040_4960", 5040, 4960)]
 FANOUT_RUNS = [(i, int(i <= 60)) for i in range(1, 101)]
 FANOUT_ANNOTATIONS = [(i, f"ann{k}", "reviewed") for i, p in FANOUT_RUNS for k in range(3 if p else 1)]
 
+# Planted judge case. Calibration: 100 human-positive items (judge passes 72), 100 human-negative (judge passes 18).
+# Scored set: 1000 items, 200 truly pass (true rate 0.2); judge passes 140 of those and 160 of the other 800.
+JUDGE_CALIBRATION = [(i, 1, int(i < 72)) for i in range(100)] + [(100 + i, 0, int(i < 18)) for i in range(100)]
+JUDGE_SCORED = [(i, int(i < 140), 1) for i in range(200)] + [(200 + i, int(i < 160), 0) for i in range(800)]
+
 
 def load_planted(conn):
     conn.executemany("INSERT INTO model_category_counts VALUES (?,?,?,?,?)", SIMPSON_ROWS)
@@ -72,6 +77,8 @@ def load_planted(conn):
                      [(exp, i, "A" if i < n_a else "B") for exp, n_a, n_b in SRM_ARMS for i in range(n_a + n_b)])
     conn.executemany("INSERT INTO fanout_runs VALUES (?,?)", FANOUT_RUNS)
     conn.executemany("INSERT INTO fanout_annotations VALUES (?,?,?)", FANOUT_ANNOTATIONS)
+    conn.executemany("INSERT INTO judge_calibration VALUES (?,?,?)", JUDGE_CALIBRATION)
+    conn.executemany("INSERT INTO judge_scored VALUES (?,?,?)", JUDGE_SCORED)
     conn.commit()
 
 

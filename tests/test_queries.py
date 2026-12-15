@@ -48,6 +48,7 @@ def test_all_queries_present_and_documented():
         "simpson_reversal",
         "sample_ratio",
         "join_fanout",
+        "judge_corrected",
     ]
     assert all(q["question"] for q in qs.values())
 

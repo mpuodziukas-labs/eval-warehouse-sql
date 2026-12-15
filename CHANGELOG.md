@@ -1,6 +1,7 @@
 # Changelog
 
 ## Unreleased
+- feat: judge_corrected query with a refusal rule and a CLI (2026-12-15)
 - feat: join_fanout query with a row-count guard (2026-12-15)
 - feat: sample_ratio query with a chi-square helper (2026-12-15)
 - feat: simpson_reversal query with a planted case and a control (2026-12-15)

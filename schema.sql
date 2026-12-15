@@ -45,3 +45,16 @@ CREATE TABLE fanout_annotations (
     label     TEXT    NOT NULL,
     UNIQUE (run_id, annotator)
 );
+
+-- Judge calibration: human label against automated judge label (1 = pass), and the scored set.
+CREATE TABLE judge_calibration (
+    item_id     INTEGER PRIMARY KEY,
+    human_label INTEGER NOT NULL CHECK (human_label = 0 OR human_label = 1),
+    judge_label INTEGER NOT NULL CHECK (judge_label = 0 OR judge_label = 1)
+);
+-- true_label exists only in this synthetic set, so a test can compare estimates with the truth.
+CREATE TABLE judge_scored (
+    item_id     INTEGER PRIMARY KEY,
+    judge_label INTEGER NOT NULL CHECK (judge_label = 0 OR judge_label = 1),
+    true_label  INTEGER NOT NULL CHECK (true_label = 0 OR true_label = 1)
+);

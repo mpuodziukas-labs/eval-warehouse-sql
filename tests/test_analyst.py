@@ -64,3 +64,57 @@ def test_join_fanout_guard_flags_fanout_passes_preaggregated():
     true_rate = conn.execute("SELECT 1.0 * SUM(passed) / COUNT(*) FROM fanout_runs").fetchone()[0]
     assert true_rate == 0.6
     assert rows["no_join"][3] == round(true_rate, 3) == rows["preaggregated_join"][3]
+
+
+# A4: judge correction (Rogan and Gladen 1978). Calibration: 100 human-positive items, judge passes 72
+# (sensitivity 0.72); 100 human-negative items, judge passes 18 (specificity 1 - 0.18 = 0.82).
+# Scored set by construction: 1000 items, 200 truly pass (true rate 0.2). Judge passes 140 of the 200
+# and 160 of the 800, so the raw judge rate is 300 / 1000 = 0.30.
+# corrected = (observed + spec - 1) / (sens + spec - 1) = (0.30 + 0.82 - 1) / (0.72 + 0.82 - 1)
+#           = 0.12 / 0.54 = 0.2222, closer to 0.2 than 0.30 is.
+def test_judge_corrected_is_closer_to_truth_than_raw():
+    conn = planted_db()
+    (n_pos, n_neg, sens, spec, observed, corrected, status), = run(conn, "judge_corrected")
+    assert (n_pos, n_neg, sens, spec, observed, status) == (100, 100, 0.72, 0.82, 0.3, "ok")
+    assert corrected == round(0.12 / 0.54, 3)
+    true_rate = conn.execute("SELECT 1.0 * SUM(true_label) / COUNT(*) FROM judge_scored").fetchone()[0]
+    assert true_rate == 0.2
+    assert abs(corrected - true_rate) < abs(observed - true_rate)
+
+
+def _calibration_conn(pos_rows, neg_rows, pos_judge_pass, neg_judge_pass):
+    conn = warehouse.connect()
+    conn.executemany("INSERT INTO judge_calibration VALUES (?,?,?)",
+                     [(i, 1, int(i < pos_judge_pass)) for i in range(pos_rows)]
+                     + [(1000 + i, 0, int(i < neg_judge_pass)) for i in range(neg_rows)])
+    conn.executemany("INSERT INTO judge_scored VALUES (?,?,?)", [(i, i % 2, i % 2) for i in range(100)])
+    return conn
+
+
+def test_judge_refuses_small_calibration_with_exit_1_and_reason():
+    import io
+    out = io.StringIO()
+    assert analyst.judge_exit(_calibration_conn(49, 100, 45, 10), out) == 1
+    assert "REFUSED: fewer than 50 calibration rows in a class" in out.getvalue()
+
+
+def test_judge_refuses_uninformative_judge_with_exit_1_and_reason():
+    import io
+    out = io.StringIO()
+    # sensitivity 0.5, specificity 0.5, so sens + spec - 1 = 0 <= 0.05
+    assert analyst.judge_exit(_calibration_conn(100, 100, 50, 50), out) == 1
+    assert "REFUSED: sensitivity + specificity - 1 <= 0.05" in out.getvalue()
+
+
+def test_judge_cli_exit_0_on_planted_data():
+    import subprocess
+    root = pathlib.Path(__file__).parent.parent
+    p = subprocess.run([sys.executable, "analyst.py", "judge"], cwd=root, capture_output=True, text=True)
+    assert p.returncode == 0 and "ok" in p.stdout
+
+
+def test_judge_corrected_is_clipped_to_unit_interval():
+    conn = _calibration_conn(100, 100, 80, 10)  # sens 0.8, spec 0.9, scored half pass (true and judge)
+    conn.execute("UPDATE judge_scored SET judge_label = 0")  # observed 0 -> (0 + 0.9 - 1) / 0.7 < 0
+    (_, _, _, _, observed, corrected, status), = conn.execute(warehouse.queries()["judge_corrected"]["sql"]).fetchall()
+    assert (observed, corrected, status) == (0.0, 0.0, "ok")
