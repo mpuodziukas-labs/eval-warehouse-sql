@@ -6,7 +6,7 @@ All data is synthetic and the analyst cases were planted by the author. This bri
 
 - A slow slide. Each version is compared with the previous one only. Two steps of 0.04 pass a 0.05 rule while the pair has lost 0.08 (false pass below).
 - Small samples. The 0.05 threshold has no significance test. With 10 runs one flipped run moves the rate by 0.10 (false fail below).
-- Nothing blocks a promotion. `python3 evaluate.py` exits 0 when it prints `REGRESSION`. A person has to read the flag.
+- Nothing blocks a promotion by itself. `python3 evaluate.py` exits 0 when it prints `REGRESSION`. `make gate` exits 1, but the repo wires it into no pipeline.
 - Text in a number column. The schema accepts `12x` in `tokens` (SQLite type affinity). Only `triage.py` rejects it, and only for CSV input.
 - Prompt versions sort as text, so `v10` sorts before `v2`.
 - The chi-square check covers two arms and assumes independent units. The judge correction has no interval.
@@ -22,7 +22,7 @@ All data is synthetic and the analyst cases were planted by the author. This bri
 | A join multiplies rows | `join_fanout` guard `FANOUT` | `python3 evaluate.py` |
 | The judge is near chance or poorly calibrated | `judge_corrected` refuses, exit 1 | `python3 analyst.py judge` |
 | A table has bad rows | `triage.py validate` | `docs/triage.md` |
-| A check silently stops working | 13 planted faults, suite must go red | `make mutants` |
+| A check silently stops working | 15 planted faults, suite must go red | `make mutants` |
 | Documented output goes stale | README block compared with output | `make check` |
 
 ## False pass

@@ -1,6 +1,7 @@
 # Changelog
 
 ## Unreleased
+- feat: gate mode, evaluate.py --gate and make gate exit 1 on REGRESSION (2026-12-15)
 - docs: README read-this-as links (2026-12-15)
 - docs: decision memo, risk brief, control table, triage sheet (2026-12-15)
 - feat: triage script, messy table with four faults, false pass and false fail inputs (2026-12-15)
