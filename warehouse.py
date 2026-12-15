@@ -4,6 +4,8 @@ import pathlib
 import random
 import sqlite3
 
+import analyst
+
 ROOT = pathlib.Path(__file__).parent
 COLS = "model,prompt_version,case_id,category,passed,latency_ms,tokens,run_date"
 
@@ -18,6 +20,7 @@ RUNS_PER_CASE = 8
 def connect():
     conn = sqlite3.connect(":memory:")
     conn.executescript((ROOT / "schema.sql").read_text())
+    conn.create_function("chi2_p", 1, analyst.chi2_p, deterministic=True)
     return conn
 
 
@@ -55,9 +58,14 @@ SIMPSON_ROWS = [
     ("control", "B", "easy", 400, 370), ("control", "B", "hard", 400, 140),
 ]
 
+# Planted sample-ratio cases: 20000 assignment rows, planned split 50/50. (experiment, arm A, arm B)
+SRM_ARMS = [("skewed_5500_4500", 5500, 4500), ("even_5040_4960", 5040, 4960)]
+
 
 def load_planted(conn):
     conn.executemany("INSERT INTO model_category_counts VALUES (?,?,?,?,?)", SIMPSON_ROWS)
+    conn.executemany("INSERT INTO ab_assignments VALUES (?,?,?)",
+                     [(exp, i, "A" if i < n_a else "B") for exp, n_a, n_b in SRM_ARMS for i in range(n_a + n_b)])
     conn.commit()
 
 

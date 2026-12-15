@@ -2,7 +2,7 @@
 
 Shows: SQL for AI evaluation data: window functions and CTEs over an eval-results warehouse. Run it in 60s: `python3 evaluate.py`.
 
-Result: `python3 -m pytest -q` prints `15 passed`.
+Result: `python3 -m pytest -q` prints `17 passed`.
 
 AI teams cannot tell which prompt or model version regressed, which test cases are flaky, or where latency hurts. This repo answers those questions with five documented SQL queries (window functions and CTEs) over a warehouse of LLM eval results.
 
@@ -105,6 +105,14 @@ Does model B beat model A overall yet lose in every category because the categor
 | planted  | overall | 0.367  | 0.733  | 0.367     | 1        |
 | planted  | easy    | 0.900  | 0.800  | -0.100    | -        |
 | planted  | hard    | 0.300  | 0.200  | -0.100    | -        |
+
+## sample_ratio
+Does the observed arm split match the planned 50/50 split, or is the assignment broken (p < 0.001)?
+
+| experiment       | n_a  | n_b  | chi_sq  | p_value | flag |
+|------------------|------|------|---------|---------|------|
+| even_5040_4960   | 5040 | 4960 | 0.640   | 0.424   | ok   |
+| skewed_5500_4500 | 5500 | 4500 | 100.000 | 0.000   | SRM  |
 ```
 <!-- results:end -->
 

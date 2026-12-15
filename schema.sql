@@ -25,3 +25,11 @@ CREATE TABLE model_category_counts (
     passes   INTEGER NOT NULL CHECK (passes >= 0 AND passes <= runs),
     UNIQUE (scenario, model, category)
 );
+
+-- One row per unit assigned to an experiment arm (sample ratio check).
+CREATE TABLE ab_assignments (
+    experiment TEXT    NOT NULL,
+    unit_id    INTEGER NOT NULL,
+    arm        TEXT    NOT NULL CHECK (arm IN ('A', 'B')),
+    UNIQUE (experiment, unit_id)
+);

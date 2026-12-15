@@ -4,5 +4,6 @@
   {"name": "flaky filter keeps all-pass cases", "file": "queries/04_flaky_cases.sql", "find": "HAVING SUM(passed) > 0 AND SUM(passed) < COUNT(*)", "replace": "HAVING SUM(passed) > 0"},
   {"name": "schema accepts passed=2", "file": "schema.sql", "find": "CHECK (passed IN (0, 1))", "replace": "CHECK (passed IN (0, 1, 2))"},
   {"name": "worst categories sorted best first", "file": "queries/02_worst_categories.sql", "find": "ORDER BY pass_rate ASC, category", "replace": "ORDER BY pass_rate DESC, category"},
-  {"name": "reversal comparison dropped", "file": "queries/06_simpson_reversal.sql", "find": "c.rate_b >= c.rate_a", "replace": "0"}
+  {"name": "reversal comparison dropped", "file": "queries/06_simpson_reversal.sql", "find": "c.rate_b >= c.rate_a", "replace": "0"},
+  {"name": "expected split changed", "file": "queries/07_sample_ratio.sql", "find": "* 0.5 AS exp_a", "replace": "* 0.9 AS exp_a"}
 ]

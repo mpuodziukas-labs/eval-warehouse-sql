@@ -2,6 +2,7 @@ import pathlib
 import sys
 
 sys.path.insert(0, str(pathlib.Path(__file__).parent.parent))
+import analyst
 import warehouse
 
 
@@ -29,3 +30,23 @@ def test_simpson_reversal_rates():
     rows = run(planted_db(), "simpson_reversal")
     planted = {r[1]: (round(r[2], 3), round(r[3], 3)) for r in rows if r[0] == "planted"}
     assert planted == {"overall": (0.367, 0.733), "easy": (0.9, 0.8), "hard": (0.3, 0.2)}
+
+
+# A2: sample ratio mismatch, planned split 50/50, chi-square with 1 degree of freedom.
+# p = erfc(sqrt(x / 2)) because the survival function of chi-square(1) is erfc(sqrt(x / 2)).
+# Skewed arm counts 5500/4500: expected 5000 each, x = 500^2/5000 + 500^2/5000 = 50 + 50 = 100,
+#   p = erfc(sqrt(50)) = erfc(7.071) = about 1.5e-23, far below 0.001, so it is flagged.
+# Even-ish arm counts 5040/4960: x = 40^2/5000 + 40^2/5000 = 0.32 + 0.32 = 0.64,
+#   p = erfc(sqrt(0.32)) = erfc(0.5657) = 1 - erf(0.5657) = 1 - 0.5763 = about 0.4237, not flagged.
+def test_sample_ratio_flags_skew_not_control():
+    rows = {r[0]: r for r in run(planted_db(), "sample_ratio")}
+    skew, even = rows["skewed_5500_4500"], rows["even_5040_4960"]
+    assert skew[1:4] == (5500, 4500, 100.0)
+    assert skew[4] < 0.001 and skew[5] == "SRM"
+    assert even[1:4] == (5040, 4960, 0.64)
+    assert abs(even[4] - 0.4237) < 0.0005 and even[5] == "ok"
+
+
+def test_chi2_p_matches_erfc_formula():
+    import math
+    assert analyst.chi2_p(0.64) == math.erfc(math.sqrt(0.32))

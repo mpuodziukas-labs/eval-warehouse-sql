@@ -46,6 +46,7 @@ def test_all_queries_present_and_documented():
         "flaky_cases",
         "weekly_trend",
         "simpson_reversal",
+        "sample_ratio",
     ]
     assert all(q["question"] for q in qs.values())
 
