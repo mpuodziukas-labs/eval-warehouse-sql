@@ -2,6 +2,13 @@
 
 All data in this repo is synthetic. This memo describes the decision the query is built to support. No deployment exists.
 
+## Limits
+
+- Nothing enforces the hold. `python3 evaluate.py` exits 0 even when it prints `REGRESSION`. `make gate` exits 1, but only a pipeline that runs it can block a promotion; the repo does not wire it into one.
+- Each version is compared with the previous one only. A slow slide of under 0.05 per step is not flagged (`docs/risk-brief.md`, false pass).
+- No significance test. A 10-run sample can flag a one-run change (`docs/risk-brief.md`, false fail).
+- Synthetic data: the numbers show the queries work, not how any real model behaves.
+
 ## Decision
 
 Whether a model and prompt version may be promoted past its previous version, or is held for review.
@@ -35,10 +42,3 @@ python3 evaluate.py
 ```
 
 It prints nine tables. On the seeded data it flags `alpha-7b v3` (delta -0.089) and `beta-13b v3` (delta -0.284) and leaves `gamma-70b v3` (delta -0.029) at `ok`. For a CSV of your own rows: `python3 triage.py validate <file> --out results.csv`, then `python3 triage.py regress <file>`.
-
-## Limits
-
-- Nothing enforces the hold. `python3 evaluate.py` exits 0 even when it prints `REGRESSION`. `make gate` exits 1, but only a pipeline that runs it can block a promotion; the repo does not wire it into one.
-- Each version is compared with the previous one only. A slow slide of under 0.05 per step is not flagged (`docs/risk-brief.md`, false pass).
-- No significance test. A 10-run sample can flag a one-run change (`docs/risk-brief.md`, false fail).
-- Synthetic data: the numbers show the queries work, not how any real model behaves.
