@@ -45,6 +45,7 @@ def test_all_queries_present_and_documented():
         "latency_p95",
         "flaky_cases",
         "weekly_trend",
+        "simpson_reversal",
     ]
     assert all(q["question"] for q in qs.values())
 

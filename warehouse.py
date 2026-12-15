@@ -46,6 +46,21 @@ def load(conn, rows):
     conn.commit()
 
 
+# Planted case: B beats A overall but loses in every category because B ran mostly on easy cases.
+# Control: B wins in both categories. Tuples: (scenario, model, category, runs, passes).
+SIMPSON_ROWS = [
+    ("planted", "A", "easy", 100, 90), ("planted", "A", "hard", 800, 240),
+    ("planted", "B", "easy", 800, 640), ("planted", "B", "hard", 100, 20),
+    ("control", "A", "easy", 400, 360), ("control", "A", "hard", 400, 120),
+    ("control", "B", "easy", 400, 370), ("control", "B", "hard", 400, 140),
+]
+
+
+def load_planted(conn):
+    conn.executemany("INSERT INTO model_category_counts VALUES (?,?,?,?,?)", SIMPSON_ROWS)
+    conn.commit()
+
+
 def queries():
     out = {}
     for path in sorted((ROOT / "queries").glob("*.sql")):

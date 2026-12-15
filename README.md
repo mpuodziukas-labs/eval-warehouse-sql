@@ -2,7 +2,7 @@
 
 Shows: SQL for AI evaluation data: window functions and CTEs over an eval-results warehouse. Run it in 60s: `python3 evaluate.py`.
 
-Result: `python3 -m pytest -q` prints `13 passed`.
+Result: `python3 -m pytest -q` prints `15 passed`.
 
 AI teams cannot tell which prompt or model version regressed, which test cases are flaky, or where latency hurts. This repo answers those questions with five documented SQL queries (window functions and CTEs) over a warehouse of LLM eval results.
 
@@ -93,6 +93,18 @@ How does the overall pass rate move week over week?
 | 2026-W27 | 432  | 0.667     | -0.014    |
 | 2026-W28 | 432  | 0.653     | -0.014    |
 | 2026-W29 | 432  | 0.720     | 0.067     |
+
+## simpson_reversal
+Does model B beat model A overall yet lose in every category because the category mix differs?
+
+| scenario | level   | rate_a | rate_b | b_minus_a | reversal |
+|----------|---------|--------|--------|-----------|----------|
+| control  | overall | 0.600  | 0.637  | 0.037     | 0        |
+| control  | easy    | 0.900  | 0.925  | 0.025     | -        |
+| control  | hard    | 0.300  | 0.350  | 0.050     | -        |
+| planted  | overall | 0.367  | 0.733  | 0.367     | 1        |
+| planted  | easy    | 0.900  | 0.800  | -0.100    | -        |
+| planted  | hard    | 0.300  | 0.200  | -0.100    | -        |
 ```
 <!-- results:end -->
 

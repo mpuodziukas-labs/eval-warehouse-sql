@@ -1,6 +1,7 @@
 # Changelog
 
 ## Unreleased
+- feat: simpson_reversal query with a planted case and a control (2026-12-15)
 - docs: plain wording in README (2026-12-14)
 
 ## 2026-12-13

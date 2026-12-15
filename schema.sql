@@ -14,3 +14,14 @@ CREATE TABLE eval_results (
 CREATE INDEX idx_model_version ON eval_results (model, prompt_version);
 CREATE INDEX idx_category      ON eval_results (category);
 CREATE INDEX idx_run_date      ON eval_results (run_date);
+
+-- Planted analyst cases live in their own tables so the eval_results outputs stay reproducible.
+-- Counts of runs and passes for two models by category (Simpson reversal case).
+CREATE TABLE model_category_counts (
+    scenario TEXT    NOT NULL,
+    model    TEXT    NOT NULL,
+    category TEXT    NOT NULL,
+    runs     INTEGER NOT NULL CHECK (runs > 0),
+    passes   INTEGER NOT NULL CHECK (passes >= 0 AND passes <= runs),
+    UNIQUE (scenario, model, category)
+);

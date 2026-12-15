@@ -6,6 +6,7 @@ def report():
     conn = warehouse.connect()
     rows = warehouse.generate_rows()
     warehouse.load(conn, rows)
+    warehouse.load_planted(conn)
     parts = [f"loaded {len(rows)} synthetic eval rows (seed 42)"]
     for name, q in warehouse.queries().items():
         parts.append(f"\n## {name}\n{q['question']}\n\n{warehouse.render(conn.execute(q['sql']))}")
