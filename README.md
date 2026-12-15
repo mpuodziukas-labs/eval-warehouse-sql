@@ -158,6 +158,28 @@ All data is synthetic, drawn from a seeded random generator with a planted regre
 - The chi-square test assumes independent units; clustered assignment (for example several runs per user) breaks that.
 - The judge correction assumes the judge's error rates on the calibration set carry over to the scored set. The corrected rate has no interval: it ignores calibration-sample uncertainty.
 
+## Trade-offs
+
+- Chose SQL window functions and CTEs in one file per query over a Python dataframe layer because the point is query logic a reviewer can read; cost: no engine-portable percentile, so p95 is a nearest-rank workaround.
+- Chose a stdlib `math.erfc` p-value over scipy because the repo has no runtime dependencies and the README output must be byte-stable; cost: valid for two arms only (`docs/decisions/0002-chi-square-via-erfc-stdlib.md`).
+- Chose to refuse the judge correction on thin or near-chance calibration over always printing a number because a number without its precondition misleads; cost: legitimate small calibration sets get exit 1 and no value (`docs/decisions/0003-refuse-uncertain-judge-correction.md`).
+- Chose planted cases in their own tables over extra rows in `eval_results` so the first five results stay reproducible; cost: six extra tables and a second loader (`docs/decisions/0001-new-tables-not-new-rows.md`).
+- Chose a hand-built 14-row fixture beside the seeded warehouse so expected values are independent of the code under test; cost: the fixture does not exercise scale (`docs/decisions/0004-seeded-data-and-hand-built-fixture.md`).
+
+## Failure modes
+
+- False pass, a query that never flags: a regression threshold loosened to `-0.99` leaves every row `ok`. Caught by mutant "regression threshold loosened" and `test_pass_rate_regression`.
+- False pass, wrong ordering or rank: `p95` computed at the median rank, or worst categories sorted best first. Caught by mutants "p95 rank becomes median" and "worst categories sorted best first".
+- False pass, an analyst check that cannot fire: reversal comparison dropped, planned split changed, pre-aggregation removed, correction missing its minus one. Each is a mutant in `mutants.json`, and each check has a control case that must stay quiet (`test_simpson_reversal_flag_on_planted_not_on_control`, `test_sample_ratio_flags_skew_not_control`).
+- False fail, README drift: the generator or a query changes and the printed block is stale. Caught by `test_readme_contains_exact_output` and `make check`; fix with `make regen`.
+- False fail, a refusal that is correct: a calibration class under 50 rows exits 1 by design (`test_judge_refuses_small_calibration_with_exit_1_and_reason`). The refusal is the result, not a bug.
+- Not caught: a query that is wrong in the same way as its hand-computed expectation, and any real-data behaviour (all data is synthetic).
+
 ## Prior art
 
-Ideas only, no code taken: sample ratio checks in A/B testing platforms, and the Rogan-Gladen estimator (Rogan and Gladen, 1978) for correcting a rate measured with an imperfect test.
+- Pearson chi-square goodness-of-fit test, the standard method behind `sample_ratio`; here reduced to one degree of freedom and a closed-form tail.
+- `welpo/srm` (public sample ratio mismatch calculator, found with `gh search repos "sample ratio mismatch"`): a standalone calculator, where this repo runs the check as a SQL query over assignment tables with a control case.
+- `confident-ai/deepeval` (public LLM evaluation framework, found with `gh search repos "llm evaluation"`): scores model outputs in Python; this repo works on the stored results afterwards, asking where they regressed and which analyst mistakes could corrupt the reading.
+- Rogan-Gladen estimator (Rogan and Gladen, 1978) for correcting a rate measured with an imperfect test; used in `judge_corrected` with refusal rules added.
+
+Ideas only, no code taken. Decision records: `docs/decisions/`.
