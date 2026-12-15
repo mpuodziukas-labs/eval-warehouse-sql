@@ -13,6 +13,21 @@ All data in this repo is synthetic. This memo describes the decision the query i
 
 Whether a model and prompt version may be promoted past its earlier versions, or is held for review.
 
+### A drop must clear two tests before it counts
+
+A drop of 0.05 or more counts only if it is also at least 2 standard errors. A small sample that fails the second test reads `INCONCLUSIVE` and holds the change until a larger run exists.
+`python3 evaluate.py --se` prints `alpha-7b v3 delta -0.089 se 0.034 z -2.6`.
+
+### The gate reports the hold and does not enforce it
+
+`make gate` exits 1 when a row reads `REGRESSION` or `DRIFT`, but `python3 evaluate.py` exits 0 even then, and the repo wires the gate into no release pipeline.
+The last line of `make gate` on the seeded data is `gate: FAIL, 2 REGRESSION, 0 DRIFT, 0 INCONCLUSIVE rows`.
+
+### The rule reads the overall rate and not the item mix
+
+A category can fall while the total rises, and a mix shift can read as a regression, so a person checks the per-category rates before reversing a hold, as [the risk brief](risk-brief.md) reproduces.
+`make false-pass` prints `delta-3b` with flag `ok`; `make false-fail` prints `echo-3b` with delta -0.300 and flag `REGRESSION`.
+
 ## Owner role
 
 Eval owner: the role that accepts or rejects a prompt-version change.
