@@ -1,6 +1,7 @@
 # Changelog
 
 ## Unreleased
+- docs: decision memo, risk brief, control table, triage sheet (2026-12-15)
 - feat: triage script, messy table with four faults, false pass and false fail inputs (2026-12-15)
 - docs: decision records 0002-0004, trade-offs, failure modes, prior art (2026-12-15)
 - docs: analyst checks section, decision 0001, prior art, limitations, SPEC for nine queries (2026-12-15)
