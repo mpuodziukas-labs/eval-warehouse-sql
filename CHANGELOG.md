@@ -1,6 +1,7 @@
 # Changelog
 
 ## Unreleased
+- docs: first screen shows the gate holding planted cases (2026-12-15)
 - docs: shorter sentences in README, decision memo and risk brief (2026-12-15)
 - docs: decision memo states its supporting arguments (2026-12-15)
 - docs: commands for every number, quickstart and selftest (2026-12-15)

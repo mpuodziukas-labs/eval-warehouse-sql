@@ -2,6 +2,28 @@
 
 Shows: SQL for AI evaluation data: window functions and CTEs over an eval-results warehouse. Run it in 60s: `python3 evaluate.py`.
 
+<!-- if-then:begin sha=aba3d045 -->
+Hold a model or prompt version whose pass rate regressed against the previous version
+
+| if | then | expect |
+|---|---|---|
+| you want to see the gate flag the planted regressions in the seeded data | run `python3 evaluate.py --gate` | exit 1, last lines below |
+
+```text
+What is the judge's pass rate after correcting for its measured sensitivity and specificity?
+| n_pos | n_neg | sensitivity | specificity | observed | corrected | status |
+|-------|-------|-------------|-------------|----------|-----------|--------|
+| 100   | 100   | 0.720       | 0.820       | 0.300    | 0.222     | ok     |
+gate: FAIL, 2 REGRESSION, 0 DRIFT, 0 INCONCLUSIVE rows
+```
+
+| caught | limit |
+|---|---|
+| 2 rows read REGRESSION on the seeded data and the gate exits 1 | the rule reads the overall pass rate, so a change in item mix can hide a category drop or fake a regression |
+
+Exit 1 here is the gate holding this repo's own planted cases. It does not grade any other result.
+<!-- if-then:end -->
+
 Result: `python3 -m pytest -q` prints `51 passed`.
 
 ## Quickstart
