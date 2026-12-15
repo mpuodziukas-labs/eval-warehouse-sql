@@ -2,7 +2,7 @@
 
 Shows: SQL for AI evaluation data: window functions and CTEs over an eval-results warehouse. Run it in 60s: `python3 evaluate.py`.
 
-Result: `python3 -m pytest -q` prints `39 passed`.
+Result: `python3 -m pytest -q` prints `43 passed`.
 
 ## Read this as
 
@@ -27,11 +27,12 @@ python3 -m pytest -q
 - `schema.sql`: one `eval_results` table with a natural-key constraint, CHECK constraints, and three indexes, plus six small tables that hold the planted analyst cases (see `docs/decisions/0001-new-tables-not-new-rows.md`).
 - `warehouse.py`: seeded generator, loaders, query runner, table renderer.
 - `python3 evaluate.py --gate` (or `make gate`) prints the report and exits 1 when any row reads `REGRESSION`; the plain run still exits 0.
+- `python3 evaluate.py --se` prints, for each version step, the pass-rate delta, its standard error and delta / se.
 - `analyst.py`: the chi-square p-value used by `sample_ratio`, and `python3 analyst.py judge`, which exits 1 with a reason line when the judge correction is refused.
 - `queries/`: the nine queries, each with a `-- question:` line.
 - `tests/`: every query's exact result asserted on a 14-row hand-built fixture, the planted analyst cases with a control for each, a schema test, a mutant test, and a check that this README matches the command output.
 - `triage.py` and `examples/`: a messy eval table with four planted faults, two inputs the regression query gets wrong, and the `make triage`, `make false-pass`, `make false-fail` targets.
-- `mutants.json`: sixteen planted faults; `make mutants` runs each on a temporary copy and the suite must go red for every one.
+- `mutants.json`: eighteen planted faults; `make mutants` runs each on a temporary copy and the suite must go red for every one.
 
 ## Output of `python3 evaluate.py`
 

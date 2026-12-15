@@ -7,6 +7,11 @@ def chi2_p(x):
     return math.erfc(math.sqrt(x / 2))
 
 
+def diff_se(p1, n1, p2, n2):
+    """Unpooled standard error of the difference between two pass rates."""
+    return math.sqrt(p1 * (1 - p1) / n1 + p2 * (1 - p2) / n2)
+
+
 def judge_exit(conn, out):
     """Print the judge_corrected table; return 1 with a reason line when the correction is refused."""
     import warehouse

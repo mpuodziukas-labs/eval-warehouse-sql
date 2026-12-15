@@ -22,7 +22,7 @@ All data is synthetic and the analyst cases were planted by the author. This bri
 | A join multiplies rows | `join_fanout` guard `FANOUT` | `python3 evaluate.py` |
 | The judge is near chance or poorly calibrated | `judge_corrected` refuses, exit 1 | `python3 analyst.py judge` |
 | A table has bad rows | `triage.py validate` | `docs/triage.md` |
-| A check silently stops working | 16 planted faults, suite must go red | `make mutants` |
+| A check silently stops working | 18 planted faults, suite must go red | `make mutants` |
 | Documented output goes stale | README block compared with output | `make check` |
 
 ## False pass
@@ -72,7 +72,19 @@ $ python3 evaluate.py | grep REGRESSION
 | beta-13b  | v3             | 384  | 0.430     | 0.714          | -0.284 | REGRESSION |
 ```
 
-- `beta-13b v3`: 384 runs, delta -0.284. Hold. The delta is about 8 standard errors (se = 0.034 from the two pass rates and 384 runs each, computed by hand, not by the repo), so this is not the small-sample false alarm shown above.
+- `beta-13b v3`: 384 runs, delta -0.284. Hold. The repo prints the standard error of each step (unpooled, from the two rates and run counts):
+
+```
+$ python3 evaluate.py --se
+alpha-7b v2 delta +0.078 se 0.034 z +2.3
+alpha-7b v3 delta -0.089 se 0.034 z -2.6
+beta-13b v2 delta +0.000 se 0.033 z +0.0
+beta-13b v3 delta -0.284 se 0.034 z -8.3
+gamma-70b v2 delta +0.031 se 0.029 z +1.1
+gamma-70b v3 delta -0.029 se 0.029 z -1.0
+```
+
+  `beta-13b v3` sits at z -8.3, so it is not the small-sample false alarm shown above. `alpha-7b v3` sits at z -2.6, a weaker case.
 - `alpha-7b v3`: delta -0.089 against `v2`. Hold, then read the table: `v3` at 0.596 sits next to `v1` at 0.607. The flag is `v2` being high (0.685), so the review question is whether `v2` was a good run, not whether `v3` broke.
 - `gamma-70b v3`: delta -0.029, flag `ok`. Promote. This is still a drop, and a drop under 0.05 is not flagged.
 

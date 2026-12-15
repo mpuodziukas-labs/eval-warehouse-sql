@@ -1,6 +1,7 @@
 # Changelog
 
 ## Unreleased
+- feat: evaluate.py --se prints delta, standard error and z per version step (2026-12-15)
 - fix: previous version chosen by version number, so v10 follows v9 (2026-12-15)
 - feat: gate mode, evaluate.py --gate and make gate exit 1 on REGRESSION (2026-12-15)
 - docs: README read-this-as links (2026-12-15)
