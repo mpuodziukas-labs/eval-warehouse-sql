@@ -10,7 +10,7 @@ Result: `python3 -m pytest -q` prints `51 passed`.
 make test
 ```
 
-Prints `51 passed`. The selftest is `make selftest`: it plants 24 faults in a temporary copy, one at a time, and requires the suite to go red for each (`mutants killed 24/24`).
+Prints `51 passed`. The selftest is `make selftest`. It plants 24 faults in a temporary copy, one at a time. The suite must go red for each (`mutants killed 24/24`).
 
 ## Read this as
 
@@ -18,7 +18,7 @@ Prints `51 passed`. The selftest is `make selftest`: it plants 24 faults in a te
 - Analyst: [docs/triage.md](docs/triage.md), the messy-table triage sheet with the four planted faults.
 - Auditor: [docs/control-table.md](docs/control-table.md), controls with the command and real output for each (limits in [docs/risk-brief.md](docs/risk-brief.md)).
 
-AI teams cannot tell which prompt or model version regressed, which test cases are flaky, or where latency hurts. This repo answers those questions with five documented SQL queries (window functions and CTEs) over a warehouse of LLM eval results. Four more queries check the mistakes an analyst catches before a number reaches a dashboard: a Simpson reversal, a sample ratio mismatch, a join fan-out and an uncorrected judge.
+AI teams cannot tell which prompt or model version regressed, which test cases are flaky, or where latency hurts. This repo answers those questions with five documented SQL queries (window functions and CTEs) over a warehouse of LLM eval results. Four more queries check the mistakes an analyst catches before a number reaches a dashboard. They cover a Simpson reversal, a sample ratio mismatch, a join fan-out and an uncorrected judge.
 
 ## Run it in 60 seconds
 
@@ -34,11 +34,11 @@ python3 -m pytest -q
 
 - `schema.sql`: one `eval_results` table with a natural-key constraint, CHECK constraints, and three indexes, plus six small tables that hold the planted analyst cases (see `docs/decisions/0001-new-tables-not-new-rows.md`).
 - `warehouse.py`: seeded generator, loaders, query runner, table renderer.
-- `python3 evaluate.py --gate` (or `make gate`) prints the report and exits 1 when any row reads `REGRESSION` or `DRIFT`, 3 when the only flags are `INCONCLUSIVE`, 0 otherwise; the plain run still exits 0. CI runs it on the seeded data and requires the exit 1.
+- `python3 evaluate.py --gate` (or `make gate`) prints the report. It exits 1 when any row reads `REGRESSION` or `DRIFT`. It exits 3 when the only flags are `INCONCLUSIVE`. It exits 0 otherwise. The plain run still exits 0. CI runs it on the seeded data and requires the exit 1.
 - `python3 evaluate.py --se` prints, for each version step, the pass-rate delta, its standard error and delta / se.
 - `analyst.py`: the chi-square p-value used by `sample_ratio`, and `python3 analyst.py judge`, which exits 1 with a reason line when the judge correction is refused.
 - `queries/`: the nine queries, each with a `-- question:` line.
-- `tests/`: every query's exact result asserted on a 14-row hand-built fixture, the planted analyst cases with a control for each, a schema test, a mutant test, and a check that this README matches the command output.
+- `tests/`: the suite. It asserts every query's exact result on a 14-row hand-built fixture. It runs the planted analyst cases with a control for each. It adds a schema test and a mutant test. A last check confirms that this README matches the command output.
 - `triage.py` and `examples/`: a messy eval table with four planted faults, two item-mix inputs the regression query gets wrong, and the `make triage`, `make false-pass`, `make false-fail` targets.
 - `mutants.json`: twenty-four planted faults; `make mutants` runs each on a temporary copy and the suite must go red for every one.
 
@@ -155,7 +155,7 @@ What is the judge's pass rate after correcting for its measured sensitivity and 
 
 Each check has one query, one planted case in synthetic data, a test that fails without the check and a mutant that the test kills. Numbers below are the printed output above.
 
-- `simpson_reversal`: in the planted table model B beats model A overall (0.733 against 0.367) and loses in both categories (easy 0.800 against 0.900, hard 0.200 against 0.300) because B ran mostly on easy cases. The flag is 1. The control table, where B wins both categories, prints 0.
+- `simpson_reversal`: in the planted table model B beats model A overall (0.733 against 0.367). It loses in both categories (easy 0.800 against 0.900, hard 0.200 against 0.300) because B ran mostly on easy cases. The flag is 1. The control table, where B wins both categories, prints 0.
 - `sample_ratio`: planned split 50/50. Counts of 5500 and 4500 give chi-square 100.000 and a p-value near 1.5e-23, flagged `SRM`. Counts of 5040 and 4960 give 0.640 and p = 0.424, flagged `ok`. The p-value is `math.erfc(sqrt(x / 2))`.
 - `join_fanout`: 100 runs, 60 pass, so the true rate is 0.600. Joined row by row to a table with several annotations per run, the query sees 220 rows and reads 0.818, and the guard prints `FANOUT`. Pre-aggregating the annotations first keeps 100 rows and reads 0.600.
 - `judge_corrected`: the judge has sensitivity 0.720 and specificity 0.820 on a 200-row calibration table. Its raw pass rate on the scored set is 0.300, the corrected rate is 0.222 and the true rate, known by construction, is 0.200. `python3 analyst.py judge` exits 1 with a reason line when `sensitivity + specificity - 1 <= 0.05` or either calibration class has under 50 rows.
@@ -172,17 +172,17 @@ All data is synthetic, drawn from a seeded random generator with a planted regre
 - The rule reads the overall pass rate, so a change in item mix can hide a category drop or fake a regression (`make false-pass`, `make false-fail`).
 - Flaky means pass and fail on identical model, version, and case across dates; the data carries no sampling temperature.
 - About 3,500 rows in memory; this is not a scale test.
-- The analyst cases are synthetic and the cases were planted by the author, so they show that each check fires and stays quiet on a control, not how often the mistake occurs in real data.
+- The analyst cases are synthetic, and the author planted them. They show that each check fires and stays quiet on a control. They do not show how often the mistake occurs in real data.
 - The chi-square test assumes independent units; clustered assignment (for example several runs per user) breaks that.
 - The judge correction assumes the judge's error rates on the calibration set carry over to the scored set. The corrected rate has no interval: it ignores calibration-sample uncertainty.
 
 ## Trade-offs
 
-- Chose SQL window functions and CTEs in one file per query over a Python dataframe layer because the point is query logic a reviewer can read; cost: no engine-portable percentile, so p95 is a nearest-rank workaround.
-- Chose a stdlib `math.erfc` p-value over scipy because the repo has no runtime dependencies and the README output must be byte-stable; cost: valid for two arms only (`docs/decisions/0002-chi-square-via-erfc-stdlib.md`).
-- Chose to refuse the judge correction on thin or near-chance calibration over always printing a number because a number without its precondition misleads; cost: legitimate small calibration sets get exit 1 and no value (`docs/decisions/0003-refuse-uncertain-judge-correction.md`).
-- Chose planted cases in their own tables over extra rows in `eval_results` so the first five results stay reproducible; cost: six extra tables and a second loader (`docs/decisions/0001-new-tables-not-new-rows.md`).
-- Chose a hand-built 14-row fixture beside the seeded warehouse so expected values are independent of the code under test; cost: the fixture does not exercise scale (`docs/decisions/0004-seeded-data-and-hand-built-fixture.md`).
+- Chose SQL window functions and CTEs in one file per query over a Python dataframe layer. The point is query logic a reviewer can read. Cost: no engine-portable percentile, so p95 is a nearest-rank workaround.
+- Chose a stdlib `math.erfc` p-value over scipy, because the repo has no runtime dependencies. The README output must also be byte-stable. Cost: valid for two arms only (`docs/decisions/0002-chi-square-via-erfc-stdlib.md`).
+- Chose to refuse the judge correction on thin or near-chance calibration over always printing a number. A number without its precondition misleads. Cost: legitimate small calibration sets get exit 1 and no value (`docs/decisions/0003-refuse-uncertain-judge-correction.md`).
+- Chose planted cases in their own tables over extra rows in `eval_results`. That keeps the first five results reproducible. Cost: six extra tables and a second loader (`docs/decisions/0001-new-tables-not-new-rows.md`).
+- Chose a hand-built 14-row fixture beside the seeded warehouse. Expected values stay independent of the code under test. Cost: the fixture does not exercise scale (`docs/decisions/0004-seeded-data-and-hand-built-fixture.md`).
 
 ## Failure modes
 
@@ -196,8 +196,8 @@ All data is synthetic, drawn from a seeded random generator with a planted regre
 ## Prior art
 
 - Pearson chi-square goodness-of-fit test, the standard method behind `sample_ratio`; here reduced to one degree of freedom and a closed-form tail.
-- `welpo/srm` (public sample ratio mismatch calculator, found with `gh search repos "sample ratio mismatch"`): a standalone calculator, where this repo runs the check as a SQL query over assignment tables with a control case.
-- `confident-ai/deepeval` (public LLM evaluation framework, found with `gh search repos "llm evaluation"`): scores model outputs in Python; this repo works on the stored results afterwards, asking where they regressed and which analyst mistakes could corrupt the reading.
+- `welpo/srm` (public sample ratio mismatch calculator, found with `gh search repos "sample ratio mismatch"`): a standalone calculator. This repo runs the check as a SQL query over assignment tables with a control case.
+- `confident-ai/deepeval` (public LLM evaluation framework, found with `gh search repos "llm evaluation"`): scores model outputs in Python. This repo works on the stored results afterwards. It asks where they regressed and which analyst mistakes could corrupt the reading.
 - Rogan-Gladen estimator (Rogan and Gladen, 1978) for correcting a rate measured with an imperfect test; used in `judge_corrected` with refusal rules added.
 
 Ideas only, no code taken. Decision records: `docs/decisions/`.

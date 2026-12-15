@@ -4,7 +4,7 @@ All data is synthetic and the analyst cases were planted by the author. This bri
 
 ## Limits first: what the checks do not detect
 
-- Item mix. The regression query reads the overall pass rate only. A category can fall while the total rises (false pass below), and a shift toward harder items can read as a regression with no change in any category (false fail below). Reproduce both with `make false-pass` and `make false-fail`.
+- Item mix. The regression query reads the overall pass rate only. A category can fall while the total rises (false pass below). A shift toward harder items can read as a regression with no change in any category (false fail below). Reproduce both with `make false-pass` and `make false-fail`.
 - The multiple of the standard error is a fixed choice. A drop of 0.05 or more that falls short of it reads `INCONCLUSIVE`, and `make gate` exits 3. That holds a change that may be fine until a larger run exists.
 - Nothing blocks a promotion by itself. `python3 evaluate.py` exits 0 when it prints `REGRESSION`. CI runs `make gate` on the seeded data, but the repo wires it into no release pipeline.
 - Text in a number column. The schema accepts `12x` in `tokens` (SQLite type affinity). Only `triage.py` rejects it, and only for CSV input.

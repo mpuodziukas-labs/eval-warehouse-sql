@@ -5,7 +5,7 @@ All data in this repo is synthetic. This memo describes the decision the query i
 ## Limits
 
 - Nothing enforces the hold by itself. `python3 evaluate.py` exits 0 even when it prints `REGRESSION`. `make gate` exits 1, and CI runs it on the seeded data, but the repo wires it into no release pipeline.
-- A change in item mix is invisible. The rule reads the overall pass rate only, so a category can fall while the total rises, and a mix shift can read as a regression (`docs/risk-brief.md`, false pass and false fail; reproduce with `make false-pass` and `make false-fail`).
+- A change in item mix is invisible. The rule reads the overall pass rate only, so a category can fall while the total rises. A mix shift can also read as a regression (`docs/risk-brief.md`, false pass and false fail; reproduce with `make false-pass` and `make false-fail`).
 - The standard-error multiple is a fixed choice, not a derived one. Small samples return `INCONCLUSIVE`, which holds the change until a larger run exists.
 - Synthetic data: the numbers show the queries work, not how any real model behaves.
 
@@ -20,12 +20,12 @@ A drop of 0.05 or more counts only if it is also at least 2 standard errors. A s
 
 ### The gate reports the hold and does not enforce it
 
-`make gate` exits 1 when a row reads `REGRESSION` or `DRIFT`, but `python3 evaluate.py` exits 0 even then, and the repo wires the gate into no release pipeline.
+`make gate` exits 1 when a row reads `REGRESSION` or `DRIFT`, but `python3 evaluate.py` exits 0 even then. The repo wires the gate into no release pipeline.
 The last line of `make gate` on the seeded data is `gate: FAIL, 2 REGRESSION, 0 DRIFT, 0 INCONCLUSIVE rows`.
 
 ### The rule reads the overall rate and not the item mix
 
-A category can fall while the total rises, and a mix shift can read as a regression, so a person checks the per-category rates before reversing a hold, as [the risk brief](risk-brief.md) reproduces.
+A category can fall while the total rises, and a mix shift can read as a regression. So a person checks the per-category rates before reversing a hold, as [the risk brief](risk-brief.md) reproduces.
 `make false-pass` prints `delta-3b` with flag `ok`; `make false-fail` prints `echo-3b` with delta -0.300 and flag `REGRESSION`.
 
 ## Owner role
@@ -39,7 +39,7 @@ Two drops are tested in `queries/01_pass_rate_regression.sql`. Run `python3 eval
 - Step: pass rate is 0.05 or more below the previous version of the same model.
 - Drift: pass rate is 0.05 or more below the best earlier version of the same model (the slow slide).
 
-A drop counts only if it is also at least 2 standard errors (`diff_se`; `python3 evaluate.py --se` prints it for each step). A step that clears both tests reads `REGRESSION`, a drift that clears both reads `DRIFT`, and a drop that clears the 0.05 test but not the standard-error test reads `INCONCLUSIVE`. The first version of a model is `baseline`.
+A drop counts only if it is also at least 2 standard errors (`diff_se`; `python3 evaluate.py --se` prints it for each step). A step that clears both tests reads `REGRESSION`. A drift that clears both reads `DRIFT`. A drop that clears the 0.05 test but not the standard-error test reads `INCONCLUSIVE`. The first version of a model is `baseline`.
 
 The four analyst checks add their own stop signs before a number is read:
 
