@@ -1,6 +1,7 @@
 # Changelog
 
 ## Unreleased
+- docs: commands for every number, quickstart and selftest (2026-12-15)
 - feat: drift and standard-error rules, gate in CI (2026-12-15)
 - docs: decision memo opens with its limits (2026-12-15)
 - feat: evaluate.py --se prints delta, standard error and z per version step (2026-12-15)

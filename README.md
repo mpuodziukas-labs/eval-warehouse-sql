@@ -4,6 +4,14 @@ Shows: SQL for AI evaluation data: window functions and CTEs over an eval-result
 
 Result: `python3 -m pytest -q` prints `51 passed`.
 
+## Quickstart
+
+```
+make test
+```
+
+Prints `51 passed`. The selftest is `make selftest`: it plants 24 faults in a temporary copy, one at a time, and requires the suite to go red for each (`mutants killed 24/24`).
+
 ## Read this as
 
 - Engineer: [docs/decision-memo.md](docs/decision-memo.md), the one-page decision, threshold and evidence command.

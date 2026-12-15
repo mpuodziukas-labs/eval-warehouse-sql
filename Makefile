@@ -3,12 +3,13 @@ TEST_CMD ?= $(PYTHON) -m pytest -q -p no:cacheprovider tests
 # RESULTS_CMD prints the README results table; set it to the repo's own generator
 RESULTS_CMD ?= $(PYTHON) tools/results_block.py
 
-.PHONY: help test mutants regen check gate triage false-pass false-fail
+.PHONY: help test selftest mutants regen check gate triage false-pass false-fail
 
 help:
 	@printf '%s\n' \
 	  'help     show this help' \
 	  'test     run unit tests' \
+	  'selftest run the planted-fault mutants (alias of mutants)' \
 	  'mutants  run mutation tests' \
 	  'regen    regenerate README results table' \
 	  'check    fail if README results table is stale' \
@@ -19,6 +20,8 @@ help:
 
 test:
 	$(TEST_CMD)
+
+selftest: mutants
 
 mutants:
 	$(PYTHON) tools/mutants.py --cmd "$(TEST_CMD)"
