@@ -42,9 +42,11 @@ Prints `51 passed`. The selftest is `make selftest`. It plants 24 faults in a te
 
 AI teams cannot tell which prompt or model version regressed, which test cases are flaky, or where latency hurts. This repo answers those questions with five documented SQL queries (window functions and CTEs) over a warehouse of LLM eval results. Four more queries check the mistakes an analyst catches before a number reaches a dashboard. They cover a Simpson reversal, a sample ratio mismatch, a join fan-out and an uncorrected judge.
 
-## Run it in 60 seconds
+Spec: `SPEC.md` lists each requirement with its command and printed line; `python3 tools/spec_trace.py --table` shows which test covers which.
 
-Python 3 standard library only (sqlite3). No network, no model calls. It runs in well under a second.
+## Running the queries
+
+Python 3 standard library only (sqlite3). No network, no model calls. `python3 evaluate.py` took about 0.1 s of wall time on one laptop (timed once, not benchmarked).
 
 ```
 python3 evaluate.py
@@ -182,11 +184,9 @@ Each check has one query, one planted case in synthetic data, a test that fails 
 - `join_fanout`: 100 runs, 60 pass, so the true rate is 0.600. Joined row by row to a table with several annotations per run, the query sees 220 rows and reads 0.818, and the guard prints `FANOUT`. Pre-aggregating the annotations first keeps 100 rows and reads 0.600.
 - `judge_corrected`: the judge has sensitivity 0.720 and specificity 0.820 on a 200-row calibration table. Its raw pass rate on the scored set is 0.300, the corrected rate is 0.222 and the true rate, known by construction, is 0.200. `python3 analyst.py judge` exits 1 with a reason line when `sensitivity + specificity - 1 <= 0.05` or either calibration class has under 50 rows.
 
-## Honesty Statement
+## Limits
 
-All data is synthetic, drawn from a seeded random generator with a planted regression and planted flaky cases. Nothing here comes from a real model, a real prompt, or a client. The numbers show that the queries work, not how any real model behaves.
-
-## Limitations
+All data is synthetic, drawn from a seeded random generator with a planted regression and planted flaky cases. Nothing here comes from a real model, a real prompt, or a client. The numbers show that the queries return the planted rows, not how any real model behaves.
 
 - SQLite has no percentile function, so p95 uses a nearest-rank window query; other engines offer `PERCENTILE_CONT`.
 - Prompt versions must look like `v<number>`; the previous version is chosen by the number, so `v10` follows `v9`.
