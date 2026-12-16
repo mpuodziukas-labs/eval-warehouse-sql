@@ -198,7 +198,9 @@ All data is synthetic, drawn from a seeded random generator with a planted regre
 - About 3,500 rows in memory; this is not a scale test.
 - The analyst cases are synthetic, and the author planted them. They show that each check fires and stays quiet on a control. They do not show how often the mistake occurs in real data.
 - The chi-square test assumes independent units; clustered assignment (for example several runs per user) breaks that.
-- The judge correction assumes the judge's error rates on the calibration set carry over to the scored set. The corrected rate has no interval: it ignores calibration-sample uncertainty.
+- The judge correction assumes the judge's error rates on the calibration set carry over to the scored set. The corrected rate has no interval: it ignores calibration-sample uncertainty (see `docs/decisions/0003-refuse-uncertain-judge-correction.md`).
+- The standard error behind `INCONCLUSIVE` and `--se` treats each run as an independent proportion; clustered cases (several runs of one case) make it too small.
+- This is a control template, not an operating control: it has no named owner, and its evidence is not signed.
 
 ## Trade-offs
 
