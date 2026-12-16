@@ -1,6 +1,7 @@
 # Changelog
 
 ## Unreleased
+- docs: every spec row names its proving command (2026-12-15)
 - docs: limits name clustered SE, interval gap, control-template scope (2026-12-15)
 - docs: first screen shows the gate holding planted cases (2026-12-15)
 - docs: shorter sentences in README, decision memo and risk brief (2026-12-15)

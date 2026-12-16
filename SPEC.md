@@ -42,21 +42,21 @@ Each requirement names the command whose output decides it. A test covers a requ
 - **R10** Every requirement in this file is covered by a tagged test and every tag names a requirement; the test command fails otherwise. Oracle: `python3 tools/spec_trace.py SPEC.md tests` prints `spec-trace: GREEN requirements covered 10/10`.
 
 ## Edge cases
-| case | expected | requirement |
-|---|---|---|
-| first version of a model | flag `baseline`, previous rate `-` | R3 |
-| drop of at least 5 points and at least 2 standard errors | flag `REGRESSION` (a smaller-than-2-standard-error drop reads `INCONCLUSIVE`) | R3, R4 |
-| duplicate (model, version, case, date) | `IntegrityError` | R5 |
-| `passed` = 2 | `IntegrityError` | R5 |
-| same seed twice | identical rows | R7 |
+| proving command | case | expected | requirement |
+|---|---|---|---|
+| `python3 -m pytest -q tests/test_queries.py::test_pass_rate_regression` | first version of a model | flag `baseline`, previous rate `-` | R3 |
+| `python3 -m pytest -q tests/test_rules.py::test_step_drop_beyond_two_standard_errors_is_regression tests/test_rules.py::test_step_drop_within_two_standard_errors_is_inconclusive` | drop of at least 5 points and at least 2 standard errors | flag `REGRESSION` (a smaller-than-2-standard-error drop reads `INCONCLUSIVE`) | R3, R4 |
+| `python3 -m pytest -q tests/test_queries.py::test_schema_rejects_duplicate_run_and_bad_passed` | duplicate (model, version, case, date) | `IntegrityError` | R5 |
+| `python3 -m pytest -q tests/test_queries.py::test_schema_rejects_duplicate_run_and_bad_passed` | `passed` = 2 | `IntegrityError` | R5 |
+| `python3 -m pytest -q tests/test_queries.py::test_generator_is_seeded_and_sized` | same seed twice | identical rows | R7 |
 
 ## Failure modes (pre-mortem)
-| cause | check |
-|---|---|
-| a query changes and the README output goes stale | R8 compares the README to the run output |
-| the regression flag stops firing | R3 expects a REGRESSION row on the fixture; R4 on the full data; R6 mutant |
-| the generator drifts and the numbers change | R7 pins the row count; R8 pins every printed number |
-| a dependency sneaks in | R9 |
+| proving command | cause | check |
+|---|---|---|
+| `python3 -m pytest -q tests/test_readme.py::test_readme_contains_exact_output` | a query changes and the README output goes stale | R8 compares the README to the run output |
+| `python3 -m pytest -q tests/test_queries.py::test_pass_rate_regression tests/test_spec_claims.py::test_the_planted_regressions_are_the_only_two_flagged_rows tests/test_queries.py::test_mutant_regression_flag_depends_on_drop` | the regression flag stops firing | R3 expects a REGRESSION row on the fixture; R4 on the full data; R6 mutant |
+| `python3 -m pytest -q tests/test_queries.py::test_generator_is_seeded_and_sized tests/test_readme.py::test_readme_contains_exact_output` | the generator drifts and the numbers change | R7 pins the row count; R8 pins every printed number |
+| `python3 -m pytest -q tests/test_spec_claims.py::test_code_imports_only_the_standard_library` | a dependency sneaks in | R9 |
 
 ## Latency budget
 `python3 evaluate.py`: about 0.1 s wall time on one laptop, timed once. `python3 -m pytest -q`: not timed here.
