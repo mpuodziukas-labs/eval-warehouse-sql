@@ -2,6 +2,14 @@
 
 Shows: SQL for AI evaluation data: window functions and CTEs over an eval-results warehouse. Run it in 60s: `python3 evaluate.py`.
 
+[![CI](https://github.com/mpuodziukas-labs/eval-warehouse-sql/actions/workflows/ci.yml/badge.svg)](https://github.com/mpuodziukas-labs/eval-warehouse-sql/actions/workflows/ci.yml)
+
+```
+python3 evaluate.py
+```
+
+Built with AI coding agents that I directed; I set the design and reviewed every change.
+
 <!-- if-then:begin sha=aba3d045 -->
 Hold a model or prompt version whose pass rate regressed against the previous version
 
@@ -24,7 +32,7 @@ gate: FAIL, 2 REGRESSION, 0 DRIFT, 0 INCONCLUSIVE rows
 Exit 1 here is the gate holding this repo's own planted cases. It does not grade any other result.
 <!-- if-then:end -->
 
-Result: `python3 -m pytest -q` prints `51 passed`.
+Result: `python3 -m pytest -q` prints `57 passed`.
 
 ## Quickstart
 
@@ -32,7 +40,7 @@ Result: `python3 -m pytest -q` prints `51 passed`.
 make test
 ```
 
-Prints `51 passed`. The selftest is `make selftest`. It plants 24 faults in a temporary copy, one at a time. The suite must go red for each (`mutants killed 24/24`).
+Prints `57 passed`. The selftest is `make selftest`. It plants 24 faults in a temporary copy, one at a time. The suite must go red for each (`mutants killed 24/24`).
 
 ## Read this as
 
@@ -184,6 +192,11 @@ Each check has one query, one planted case in synthetic data, a test that fails 
 - `join_fanout`: 100 runs, 60 pass, so the true rate is 0.600. Joined row by row to a table with several annotations per run, the query sees 220 rows and reads 0.818, and the guard prints `FANOUT`. Pre-aggregating the annotations first keeps 100 rows and reads 0.600.
 - `judge_corrected`: the judge has sensitivity 0.720 and specificity 0.820 on a 200-row calibration table. Its raw pass rate on the scored set is 0.300, the corrected rate is 0.222 and the true rate, known by construction, is 0.200. `python3 analyst.py judge` exits 1 with a reason line when `sensitivity + specificity - 1 <= 0.05` or either calibration class has under 50 rows.
 
+## Records
+
+- Decision: [docs/decisions/0005-regression-needs-size-and-significance.md](docs/decisions/0005-regression-needs-size-and-significance.md), why a drop needs both size and significance.
+- Status: [docs/status/STATUS-EXAMPLE.md](docs/status/STATUS-EXAMPLE.md), the measured state, SWOT and next steps.
+
 ## Honesty Statement
 
 All data is synthetic, drawn from a seeded random generator with a planted regression and planted flaky cases. Nothing here comes from a real model, a real prompt, or a client. The numbers show that the queries return the planted rows, not how any real model behaves.
@@ -195,7 +208,8 @@ All data is synthetic, drawn from a seeded random generator with a planted regre
 - The 5-point threshold and the 2-standard-error multiple are hard-coded in the query. A drop that clears the threshold but not the multiple reads `INCONCLUSIVE`.
 - The rule reads the overall pass rate, so a change in item mix can hide a category drop or fake a regression (`make false-pass`, `make false-fail`).
 - Flaky means pass and fail on identical model, version, and case across dates; the data carries no sampling temperature.
-- About 3,500 rows in memory; this is not a scale test.
+- Seeded synthetic data and a hand-built 14-row fixture only; no production traffic.
+- Single node: one in-memory SQLite database, about 3,500 rows. This is not a scale test.
 - The analyst cases are synthetic, and the author planted them. They show that each check fires and stays quiet on a control. They do not show how often the mistake occurs in real data.
 - The chi-square test assumes independent units; clustered assignment (for example several runs per user) breaks that.
 - The judge correction assumes the judge's error rates on the calibration set carry over to the scored set. The corrected rate has no interval: it ignores calibration-sample uncertainty (see `docs/decisions/0003-refuse-uncertain-judge-correction.md`).
